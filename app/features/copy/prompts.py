@@ -10,7 +10,7 @@ block 引用的 fact_refs 必须来自已确认参数。标题、卖点、详情
 
 def messages(params, snapshot, target=None):
     payload = {'product': snapshot['card'], 'confirmed_facts': snapshot['confirmed_facts'],
-               'brief': params.model_dump(), 'target_block': target}
+               'brief': params.model_dump(), 'brand_recipe': snapshot.get('brand_recipe', {}), 'target_block': target}
     # Unconfirmed facts cannot be used even if present in the original card JSON.
     payload['product'] = {k: v for k, v in snapshot['card'].items() if k != 'facts'}
     return [{'role': 'system', 'content': SYSTEM},

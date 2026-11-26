@@ -1,3 +1,4 @@
+from tests.media_config import media_font
 from io import BytesIO
 
 import pytest
@@ -19,7 +20,7 @@ def test_six_actual_materials_render_and_keep_editable_structure(kind):
     layout = build_document(kind, facts(), None)
     assert layout.kind == kind and layout.modules
     assert not any('价格' in layer.text or '元' in layer.text for m in layout.modules for layer in m.text_layers)
-    image = Image.open(BytesIO(render(layout, {}, 'C:/Windows/Fonts/msyh.ttc')))
+    image = Image.open(BytesIO(render(layout, {}, media_font())))
     assert image.format == 'PNG'
     if kind == 'detail':
         assert image.height > image.width * 2
@@ -34,13 +35,13 @@ def test_module_reorder_and_text_edit_preserve_foreground():
     aid = uuid4()
     layout = build_document('detail', facts(), aid)
     foreground = Image.new('RGBA', (120, 200), '#e0bd88')
-    a = Image.open(BytesIO(render(layout, {str(aid): foreground}, 'C:/Windows/Fonts/msyh.ttc')))
+    a = Image.open(BytesIO(render(layout, {str(aid): foreground}, media_font())))
     # Parameter and instructions modules have distinct content and can be rearranged.
     layout.modules[1], layout.modules[2] = layout.modules[2], layout.modules[1]
-    b = Image.open(BytesIO(render(layout, {str(aid): foreground}, 'C:/Windows/Fonts/msyh.ttc')))
+    b = Image.open(BytesIO(render(layout, {str(aid): foreground}, media_font())))
     assert a.tobytes() != b.tobytes()
     layout.modules[0].text_layers[0].text = '今日随行'
-    c = Image.open(BytesIO(render(layout, {str(aid): foreground}, 'C:/Windows/Fonts/msyh.ttc')))
+    c = Image.open(BytesIO(render(layout, {str(aid): foreground}, media_font())))
     module = layout.modules[0]
     t = module.transform
     assert b.getpixel((t.x + t.width // 2, t.y + t.height // 2)) == c.getpixel((t.x + t.width // 2, t.y + t.height // 2))
@@ -54,4 +55,4 @@ def test_missing_font_and_overflow_stop_broken_exports():
         render(layout, {}, '')
     layout.modules[0].text_layers[0].text = '很长的商品文案' * 500
     with pytest.raises(DomainError, match='超出'):
-        render(layout, {}, 'C:/Windows/Fonts/msyh.ttc')
+        render(layout, {}, media_font())

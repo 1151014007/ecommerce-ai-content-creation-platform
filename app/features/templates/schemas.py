@@ -63,3 +63,7 @@ class BatchStart(BaseModel):
 class BatchRetry(BaseModel):
     item_ids: list[UUID] = Field(min_length=1, max_length=3)
     quote_id: UUID | None = None
+
+
+class BatchExportInput(BaseModel):
+    content_hashes: dict[UUID, str] = Field(min_length=1, max_length=3)

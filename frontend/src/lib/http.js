@@ -26,8 +26,10 @@ export const auth = {
   logout: () => request('/auth/logout', { method: 'POST' }),
 }
 
-export async function downloadFile(path, filename) {
-  const response = await fetch(`/api/v1${path}`, { credentials: 'include' })
+export async function downloadFile(path, filename, options = {}) {
+  const headers = { ...options.headers }
+  if (options.method && options.method !== 'GET') { headers['X-CSRF-Token'] = csrfToken(); headers['Content-Type'] = 'application/json' }
+  const response = await fetch(`/api/v1${path}`, { ...options, body: options.body ? JSON.stringify(options.body) : undefined, headers, credentials: 'include' })
   if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})))
   const url = URL.createObjectURL(await response.blob()), link = document.createElement('a')
   link.href = url; link.download = filename; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)

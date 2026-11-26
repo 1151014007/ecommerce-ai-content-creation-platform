@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.git
+.local
+.superpowers
+.venv
+__pycache__
+tests
+frontend
+docs

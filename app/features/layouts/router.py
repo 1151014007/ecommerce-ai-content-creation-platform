@@ -23,4 +23,11 @@ async def build(body: BuildInput, request: Request, actor: Annotated[Actor, Depe
         card = await owned_revision(s, actor, body.card_revision_id)
         if body.foreground_asset_id:
             await owned_asset(s, actor, body.foreground_asset_id)
-        return build_document(body.kind, card.data, body.foreground_asset_id).model_dump(mode='json')
+        doc = build_document(body.kind, card.data, body.foreground_asset_id)
+        import re
+        color = body.brand_recipe.get('accent_color', '')
+        if isinstance(color, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', color):
+            for module in doc.modules:
+                if module.text_layers:
+                    module.text_layers[0].color = color
+        return doc.model_dump(mode='json')

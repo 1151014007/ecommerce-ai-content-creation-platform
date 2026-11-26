@@ -14,6 +14,7 @@ PRESETS = [
     {'kind': 'poster', 'name': '活动海报', 'ratio': '3:4'},
     {'kind': 'cover', 'name': '视频封面', 'ratio': '16:9'},
     {'kind': 'live_overlay', 'name': '直播贴片', 'ratio': '9:16'},
+    {'kind': 'banner', 'name': '活动横幅', 'ratio': '12:5'},
 ]
 
 
@@ -26,7 +27,7 @@ def build_document(kind, card, foreground_id):
     brand = card.get('brand') or ''
     facts = [f for f in card.get('facts', []) if f.get('confirmed')]
     points = '\n'.join(f"{f['name']}  {f['value']}" for f in facts[:5])
-    hero_h = {'main': 1080, 'selling': 1440, 'detail': 1300, 'poster': 1440, 'cover': 608, 'live_overlay': 1920}[kind]
+    hero_h = {'main': 1080, 'selling': 1440, 'detail': 1300, 'poster': 1440, 'cover': 608, 'live_overlay': 1920, 'banner': 450}[kind]
     layers = [text(name), text(points, y=220, size=28)]
     t = Transform(x=180, y=380, width=720, height=max(400, hero_h - 440))
     color = '#f1eee7'
@@ -39,6 +40,9 @@ def build_document(kind, card, foreground_id):
         t = Transform(x=790, y=1530, width=230, height=330)
     if brand:
         layers.append(text(brand, y=hero_h - 65, size=20, color='#80827b'))
+    if kind == 'banner':
+        layers = [text(name, y=55, width=540, size=52), text(points, y=165, width=500, size=25)]
+        t = Transform(x=680, y=45, width=330, height=360)
     modules = [LayoutModule(id=uuid4().hex, title='商品主视觉', height=hero_h, color=color,
         foreground_asset_id=foreground_id, transform=t, text_layers=layers)]
     if kind == 'detail':

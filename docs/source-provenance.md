@@ -7,3 +7,15 @@
 登录页静物 SVG 为本工程代码绘制，不代表真实销售素材或生成成果。后续案例产物单独记录输入素材和模型来源，不以装饰图冒充功能证据。
 
 依赖与后续字体、抠图权重、音乐和案例素材的许可分别核验；不为未知来源文件擅自附加开源许可。发布前会再次检查实际公开文件范围。
+
+## 当前公开材料
+
+业务模块为本工程独立实现，未复制无授权课程运行源码。登录页静物SVG、测试PNG、概念随行杯源图均由本工程代码绘制；页面截图使用该自有源图和本次阿里生成的背景/音频/镜头。没有网络搜来的商品照片、品牌Logo或音乐。原始音视频与私有素材不进入仓库。
+
+## 第三方运行组件
+
+- rembg 为MIT；模型权重的许可独立于库，见 [官方说明](https://github.com/danielgatis/rembg)。这里只显式下载u2netp并校验，不随Git分发权重。
+- U²-Net源项目采用Apache-2.0，见 [上游LICENSE](https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE)。当前ONNX文件MD5为 `8e83ca70e441ab06c318d82300c84806`；镜像仅作为同字节传输来源，不推定其他模型权利。
+- 容器/CI通过系统包安装Noto CJK，遵循 [SIL OFL](https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE)。Windows本机使用已有中文字体，不把字体文件放入仓库。
+- FFmpeg构建及libx264遵循其各自许可证；本地Gyan构建只在忽略目录，不分发二进制。容器从系统包安装，见 [FFmpeg许可说明](https://ffmpeg.org/legal.html)。
+- Python/npm具体版本见uv.lock与package-lock.json；本工程没有为第三方依赖重写许可。本仓库源码总许可留给所有者决定。

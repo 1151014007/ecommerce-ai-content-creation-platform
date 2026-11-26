@@ -1,3 +1,4 @@
+from tests.media_config import media_font
 from io import BytesIO
 from pathlib import Path
 
@@ -21,7 +22,7 @@ def test_product_foreground_is_preserved_and_image_is_real(settings):
 def test_local_text_layers_edit_without_model_call(settings):
     from app.features.images.compositor import compose
     from app.features.images.schemas import ImageLayout
-    font = 'C:/Windows/Fonts/msyh.ttc'
+    font = media_font()
     assert Path(font).exists()
     doc = {'canvas': {'width': 400, 'height': 400}, 'text_layers': [
         {'id': 'title', 'text': '每日随行', 'x': 25, 'y': 25, 'width': 330, 'font_size': 28}]}

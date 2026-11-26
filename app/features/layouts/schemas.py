@@ -20,7 +20,7 @@ class LayoutModule(BaseModel):
 
 class LayoutDocument(BaseModel):
     schema_version: int = 1
-    kind: Literal['main', 'selling', 'detail', 'poster', 'cover', 'live_overlay']
+    kind: Literal['main', 'selling', 'detail', 'poster', 'cover', 'live_overlay', 'banner']
     canvas: Canvas = Field(default_factory=Canvas)
     modules: list[LayoutModule] = Field(min_length=1, max_length=12)
     preview_asset_id: UUID | None = None
@@ -36,9 +36,10 @@ class LayoutDocument(BaseModel):
 
 
 class BuildInput(BaseModel):
-    kind: Literal['main', 'selling', 'detail', 'poster', 'cover', 'live_overlay']
+    kind: Literal['main', 'selling', 'detail', 'poster', 'cover', 'live_overlay', 'banner']
     card_revision_id: UUID
     foreground_asset_id: UUID | None = None
+    brand_recipe: dict = Field(default_factory=dict)
 
 
 class RenderParams(BaseModel):
