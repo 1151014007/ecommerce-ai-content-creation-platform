@@ -1,4 +1,5 @@
 from functools import lru_cache
+from decimal import Decimal
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -44,8 +45,9 @@ class Settings(BaseSettings):
     cloud_bulk_enabled: bool = False
     cloud_max_concurrency: int = 1
     cloud_quota_unit: str = "credits"
-    cloud_max_estimated_credits_per_job: float = 0
-    cloud_daily_limit_credits: float = 0
+    cloud_max_estimated_credits_per_job: Decimal = Decimal('0')
+    cloud_daily_limit_credits: Decimal = Decimal('0')
+    cloud_credit_reserve_per_call: Decimal = Decimal('100')
     batch_max_items: int = 3
     tos_access_key: SecretStr = Field(default=SecretStr(""), repr=False)
     tos_secret_key: SecretStr = Field(default=SecretStr(""), repr=False)

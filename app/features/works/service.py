@@ -92,13 +92,17 @@ async def get_snapshot(db, actor, revision_id):
 
 async def propose_result(db, actor, base_revision_id, document, asset_ids=()):
     async with db.session() as session:
-        base = await owned_work_revision(session, actor, base_revision_id)
-        work = await owned_work(session, actor, base.work_id, lock=True)
-        data = deepcopy(base.data)
-        data['document'] = document
-        data['asset_ids'] = list(dict.fromkeys([*data.get('asset_ids', []), *map(str, asset_ids)]))
-        snapshot = await build_snapshot(session, actor, WorkInput.model_validate(data))
-        return await append_revision(session, work, data, snapshot, base.id, work.current_revision_id != base.id)
+        return await propose_in_session(session, actor, base_revision_id, document, asset_ids)
+
+
+async def propose_in_session(session, actor, base_revision_id, document, asset_ids=()):
+    base = await owned_work_revision(session, actor, base_revision_id)
+    work = await owned_work(session, actor, base.work_id, lock=True)
+    data = deepcopy(base.data)
+    data['document'] = document
+    data['asset_ids'] = list(dict.fromkeys([*data.get('asset_ids', []), *map(str, asset_ids)]))
+    snapshot = await build_snapshot(session, actor, WorkInput.model_validate(data))
+    return await append_revision(session, work, data, snapshot, base.id, work.current_revision_id != base.id)
 
 
 async def restore_work(db, actor, work_id, body):
