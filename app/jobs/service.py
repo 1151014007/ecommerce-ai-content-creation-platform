@@ -45,6 +45,11 @@ class JobService:
             r = await s.get(Reservation, j.id)
             result['usage'] = {'reserved': str(r.amount), 'unit': r.unit, 'status': r.status,
                                'evidence': r.evidence} if r else None
+            attempt = await s.scalar(select(Attempt).where(Attempt.job_id == j.id,
+                Attempt.provider_task_id.is_not(None)).limit(1))
+            result['external_reference'] = {'task_id': attempt.provider_task_id,
+                'request_id': attempt.provider_request_id} if attempt else None
+            result['can_resume_provider'] = bool(attempt and j.status == 'needs_check')
             return result
 
     async def preview(self, actor, command):
@@ -91,6 +96,10 @@ class JobService:
             q = await s.scalar(select(Quote).where(Quote.id == quote_id, Quote.owner_id == actor.user_id).with_for_update())
             if q is None or q.command_hash != digest or q.expires_at <= now() or q.consumed_job_id:
                 raise DomainError(409, 'quote_invalid', '预览已过期、已使用或参数已变化，请重新预览')
+            current_amount, current_metrics = estimate(self.cfg, command, cap.lane)
+            if current_metrics.get('model') != q.metrics.get('model') or (cap.lane == 'cloud' and
+                    current_amount * Decimal(str(q.metrics['requests'])) != q.amount):
+                raise DomainError(409, 'quote_changed', '模型或预留计量配置已变化，请重新预览任务')
             base = await owned_work_revision(s, actor, command.base_revision_id)
             if base.work_id != command.work_id:
                 raise DomainError(404, 'revision_missing', '作品版本不匹配')
@@ -180,15 +189,19 @@ class JobService:
             a.checkpoint = data
             a.provider_task_id, a.provider_request_id = task_id, request_id
 
-    async def wait_provider(self, lease, attempt_id, task_id, request_id=None):
+    async def wait_provider(self, lease, attempt_id, task_id, request_id=None, checkpoint=None):
         async with self.db.session() as s:
             j = await self.fenced(s, lease)
             a = await s.get(Attempt, UUID(str(attempt_id)))
             if a is None or a.job_id != j.id:
                 raise DomainError(404, 'attempt_missing', '调用记录不存在')
-            a.provider_task_id, a.provider_request_id = task_id, request_id
+            a.provider_task_id = task_id
+            if request_id is not None:
+                a.provider_request_id = request_id
+            if checkpoint is not None:
+                a.checkpoint = checkpoint
             j.status, j.lease_until = 'waiting_provider', None
-            j.wake_at = now() + timedelta(seconds=8)
+            j.wake_at = now() + timedelta(seconds=15)
             emit(s, j, 'waiting_provider')
 
     async def finish(self, lease, result):
@@ -208,6 +221,17 @@ class JobService:
                     raise DomainError(422, 'invalid_usage', '用量记录无效')
                 reservation.amount, reservation.status = actual, 'settled'
             emit(s, j, 'succeeded', {'result': j.result})
+            return view(j)
+
+    async def resume_provider(self, actor, job_id):
+        async with self.db.session() as s:
+            j = await self.owned(s, actor, job_id, lock=True)
+            a = await s.scalar(select(Attempt).where(Attempt.job_id == j.id, Attempt.provider_task_id.is_not(None)))
+            if j.status != 'needs_check' or not a:
+                raise DomainError(409, 'provider_resume_unavailable', '此任务没有可续查的供应商任务 ID')
+            j.status, j.error, j.wake_at = 'waiting_provider', None, now()
+            a.checkpoint = {**a.checkpoint, 'poll_failures': 0}
+            emit(s, j, 'waiting_provider')
             return view(j)
 
     async def fail(self, lease, message, uncertain=False, no_charge=False):

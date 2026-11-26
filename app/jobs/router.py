@@ -63,6 +63,11 @@ async def cancel(job_id: UUID, request: Request, actor: Annotated[Actor, Depends
     return await runner(request).cancel(actor, job_id)
 
 
+@router.post('/jobs/{job_id}/resume-provider')
+async def resume_provider(job_id: UUID, request: Request, actor: Annotated[Actor, Depends(get_actor)]):
+    return await runner(request).resume_provider(actor, job_id)
+
+
 @router.post('/jobs/{job_id}/reconcile')
 async def reconcile(job_id: UUID, data: ReconcileInput, request: Request, actor: Annotated[Actor, Depends(get_actor)]):
     return await runner(request).reconcile(actor, job_id, data)

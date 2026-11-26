@@ -14,6 +14,11 @@ def estimate(cfg, command, lane):
                'max_output_tokens': 2000 if command.operation.startswith(('copy.', 'adapt.', 'vision.')) else None,
                'seconds': command.params.get('duration'), 'version': 'operator-reserve-v1',
                'basis': '人工预留额度，非账单预测；实际 Credits 需控制台核对' if lane == 'cloud' else '本地处理，无模型调用'}
+    models = {'copy.generate': cfg.answer_model, 'copy.rewrite': cfg.answer_model,
+              'vision.extract': cfg.vision_model, 'image.generate': cfg.image_model,
+              'image.edit': cfg.image_edit_model, 'audio.tts': cfg.tts_model, 'audio.asr': cfg.asr_model,
+              'video.generate': cfg.video_model, 'adapt.translate': cfg.answer_model}
+    metrics['model'] = models.get(command.operation)
     amount = Decimal(str(cfg.cloud_credit_reserve_per_call)) if lane == 'cloud' else Decimal(0)
     if amount < 0 or (lane == 'cloud' and amount == 0):
         raise DomainError(422, 'invalid_reserve', '云调用需要正数预留额度')
