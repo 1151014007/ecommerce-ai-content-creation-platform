@@ -1,0 +1,298 @@
+{
+  "date": "2026-11-26",
+  "input_source": "作者自制概念随行杯图，非真实品牌销售案例",
+  "reports": [
+    {
+      "checked_date": "2026-11-26",
+      "http_status": 200,
+      "route_kind": "token_plan",
+      "model_count": 22,
+      "model_ids": [
+        "auto",
+        "decision-model-preview",
+        "deepseek-v4-flash-0731",
+        "deepseek-v4-pro",
+        "deepseek-v4-pro-0813",
+        "deepseek-v4.1-flash",
+        "deepseek-v4.1-flash-1017",
+        "glm-5.2",
+        "glm-5.3",
+        "qwen-audio-3.0-asr-flash",
+        "qwen-audio-3.0-realtime-plus",
+        "qwen-audio-3.0-tts-plus",
+        "qwen-image-3.0-pro",
+        "qwen3.6-flash",
+        "qwen3.7-max",
+        "qwen3.7-plus",
+        "qwen3.8-flash",
+        "qwen3.8-max",
+        "qwen4-max",
+        "wan2.7-image",
+        "wan2.7-image-pro",
+        "wan3.0-video"
+      ],
+      "selected": {
+        "existing_text_model_present": true,
+        "existing_asr_model_present": true,
+        "existing_vision_model_present": false,
+        "image_candidates": [
+          "qwen-image-3.0-pro",
+          "wan2.7-image",
+          "wan2.7-image-pro"
+        ],
+        "video_candidates": [
+          "wan3.0-video"
+        ],
+        "tts_candidates": [
+          "qwen-audio-3.0-tts-plus"
+        ]
+      },
+      "scope": "models_catalog_only",
+      "inference_requests": 0
+    },
+    {
+      "capability": "audio.asr",
+      "profile": "token_plan",
+      "verification": "cloud_verified",
+      "status": "succeeded",
+      "job_fingerprint": "3dabd7d627ce",
+      "request_bound": 1,
+      "cost_basis": "unmeasured",
+      "reserve_credits": "100.000000",
+      "reserve_state": "held",
+      "note": "人工预留，不是实际扣减预测；账单需在控制台核对。无自动重发。",
+      "files": [
+        {
+          "sha256": "6e7f46b40faaea49d75f2a12797ab67ae9a239254ba94c2f83188709ce50edfa",
+          "mime": "audio/wav",
+          "bytes": 127940,
+          "width": null,
+          "height": null,
+          "duration": 3.99675,
+          "codec": "pcm_s16le",
+          "has_audio": true
+        },
+        {
+          "sha256": "0b4c61b538c1218cf84076851eff892385c7c058403f6dc193fae6c2d544a757",
+          "mime": "audio/wav",
+          "bytes": 127974,
+          "width": null,
+          "height": null,
+          "duration": 3.99675,
+          "codec": "pcm_s16le",
+          "has_audio": true
+        }
+      ]
+    },
+    {
+      "capability": "audio.tts",
+      "profile": "token_plan",
+      "verification": "cloud_verified",
+      "status": "succeeded",
+      "job_fingerprint": "7e3419903db2",
+      "request_bound": 1,
+      "cost_basis": "unmeasured",
+      "reserve_credits": "100.000000",
+      "reserve_state": "held",
+      "note": "人工预留，不是实际扣减预测；账单需在控制台核对。无自动重发。",
+      "files": [
+        {
+          "sha256": "0b4c61b538c1218cf84076851eff892385c7c058403f6dc193fae6c2d544a757",
+          "mime": "audio/wav",
+          "bytes": 127974,
+          "width": null,
+          "height": null,
+          "duration": 3.99675,
+          "codec": "pcm_s16le",
+          "has_audio": true
+        },
+        {
+          "sha256": "6e7f46b40faaea49d75f2a12797ab67ae9a239254ba94c2f83188709ce50edfa",
+          "mime": "audio/wav",
+          "bytes": 127940,
+          "width": null,
+          "height": null,
+          "duration": 3.99675,
+          "codec": "pcm_s16le",
+          "has_audio": true
+        }
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "latest_user_choice": "reuse_original_key_and_token_plan_route",
+      "model_provider": "aliyun",
+      "api_profile": "token_plan",
+      "runtime_key_matches_source": true,
+      "runtime_base_matches_source": true,
+      "embedding_provider": "siliconflow",
+      "tos_reused": true,
+      "missing_api_key_fields": [],
+      "source_env_unchanged": true,
+      "catalog_http_status": 200,
+      "catalog_model_count": 22,
+      "inference_requests": 0,
+      "cloud_auto_run_enabled": false
+    },
+    {
+      "capability": "copy.generate",
+      "profile": "token_plan",
+      "verification": "cloud_verified",
+      "status": "succeeded",
+      "job_fingerprint": "9ebafb6af316",
+      "request_bound": 1,
+      "cost_basis": "unmeasured",
+      "reserve_credits": "100.000000",
+      "reserve_state": "held",
+      "note": "人工预留，不是实际扣减预测；账单需在控制台核对。无自动重发。",
+      "files": []
+    },
+    {
+      "capability": "image.edit",
+      "profile": "token_plan",
+      "verification": "cloud_verified",
+      "status": "succeeded",
+      "job_fingerprint": "2273ad54efe5",
+      "request_bound": 1,
+      "cost_basis": "unmeasured",
+      "reserve_credits": "100.000000",
+      "reserve_state": "held",
+      "note": "人工预留，不是实际扣减预测；账单需在控制台核对。无自动重发。",
+      "files": [
+        {
+          "sha256": "529d39bc4e40ae0a19a58975840b821d767f9ad100f3327db0492be4434676e4",
+          "mime": "image/png",
+          "bytes": 1493814,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "sha256": "92c97c4a095b172364d049b403ef0c6e5271805abb692a597e9ddb22fe5d8ec7",
+          "mime": "image/png",
+          "bytes": 1313,
+          "width": 320,
+          "height": 320
+        },
+        {
+          "sha256": "d634d71fbaa4ff31c93502c4a346a10aa2a6cba2cc550a0cabb0f67343f05a17",
+          "mime": "image/png",
+          "bytes": 1537797,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "capability": "image.generate",
+      "profile": "token_plan",
+      "verification": "cloud_verified",
+      "status": "succeeded",
+      "job_fingerprint": "f8bc46a6b038",
+      "request_bound": 1,
+      "cost_basis": "unmeasured",
+      "reserve_credits": "100.000000",
+      "reserve_state": "held",
+      "note": "人工预留，不是实际扣减预测；账单需在控制台核对。无自动重发。",
+      "files": [
+        {
+          "sha256": "9967fdef8538547f404f7ad6da06520db2ba79cad2fb6ff60d00cbabf04fc618",
+          "mime": "image/png",
+          "bytes": 1292399,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "sha256": "e5665c77b01b77226fab7565a4bd01db0cf5f208584f4557a0cc26004cec5fc5",
+          "mime": "image/png",
+          "bytes": 1337,
+          "width": 320,
+          "height": 320
+        },
+        {
+          "sha256": "e9bf6e1046002b5959e7b3921c2394ac9b66886fcc36579bf7ba1e998216a367",
+          "mime": "image/png",
+          "bytes": 1676704,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "sha256": "e9bf6e1046002b5959e7b3921c2394ac9b66886fcc36579bf7ba1e998216a367",
+          "mime": "image/png",
+          "bytes": 1676704,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "date": "2026-11-26",
+      "selected_profile": "token_plan",
+      "existing_key_and_route_reused": true,
+      "missing_api_key_fields": [],
+      "selected_models_in_current_catalog": 7,
+      "catalog_http_status": 200,
+      "catalog_model_count": 22,
+      "tasks": 15,
+      "task_steps": 75,
+      "env_fields": 67,
+      "public_secret_matches": 0,
+      "markdown_checks": "passed",
+      "source_application_files_unchanged": 43,
+      "inference_requests_this_change": 0,
+      "application_implemented": false,
+      "original_project_configuration_not_modified": true
+    },
+    {
+      "capability": "video.generate",
+      "profile": "token_plan",
+      "verification": "cloud_verified",
+      "status": "succeeded",
+      "job_fingerprint": "22045d490187",
+      "request_bound": 1,
+      "cost_basis": "unmeasured",
+      "reserve_credits": "100.000000",
+      "reserve_state": "held",
+      "note": "人工预留，不是实际扣减预测；账单需在控制台核对。无自动重发。",
+      "files": [
+        {
+          "sha256": "529d39bc4e40ae0a19a58975840b821d767f9ad100f3327db0492be4434676e4",
+          "mime": "image/png",
+          "bytes": 1493814,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "sha256": "59cbd9e2668b080e605c25585a067382bfd130c933f8d0004ccd08baf171ea41",
+          "mime": "video/mp4",
+          "bytes": 2195000,
+          "width": 640,
+          "height": 640,
+          "duration": 3.018005,
+          "codec": "h264",
+          "has_audio": true
+        }
+      ]
+    },
+    {
+      "capability": "vision.extract",
+      "profile": "token_plan",
+      "verification": "cloud_verified",
+      "status": "succeeded",
+      "job_fingerprint": "5b154821fb32",
+      "request_bound": 1,
+      "cost_basis": "unmeasured",
+      "reserve_credits": "100.000000",
+      "reserve_state": "held",
+      "note": "人工预留，不是实际扣减预测；账单需在控制台核对。无自动重发。",
+      "files": [
+        {
+          "sha256": "e5665c77b01b77226fab7565a4bd01db0cf5f208584f4557a0cc26004cec5fc5",
+          "mime": "image/png",
+          "bytes": 1337,
+          "width": 320,
+          "height": 320
+        }
+      ]
+    }
+  ]
+}

@@ -50,7 +50,29 @@ class JobService:
             result['external_reference'] = {'task_id': attempt.provider_task_id,
                 'request_id': attempt.provider_request_id} if attempt else None
             result['can_resume_provider'] = bool(attempt and j.status == 'needs_check')
+            attempts = list(await s.scalars(select(Attempt).where(Attempt.job_id == j.id)))
+            result['can_recover_output'] = self.recoverable(j, attempts)
             return result
+
+    @staticmethod
+    def recoverable(job, attempts):
+        return job.status in {'failed', 'needs_check'} and len(attempts) == job.command.get('_plan', {}).get('requests', 1) and bool(attempts) and all(a.state == 'responded' and not a.provider_task_id for a in attempts)
+
+    async def recover_output(self, actor, job_id):
+        async with self.db.session() as s:
+            j = await self.owned(s, actor, job_id, lock=True)
+            attempts = list(await s.scalars(select(Attempt).where(Attempt.job_id == j.id)))
+            if not self.recoverable(j, attempts):
+                raise DomainError(409, 'output_recovery_unavailable', '没有完整的已返回响应；不可在此重新请求模型')
+            j.status, j.error, j.lease_until = 'queued', None, None
+            emit(s, j, 'output_recovery_queued')
+            return view(j)
+
+    async def cached_attempt(self, lease, step_key):
+        async with self.db.session() as s:
+            await self.fenced(s, lease)
+            a = await s.scalar(select(Attempt).where(Attempt.job_id == lease.job_id, Attempt.step_key == step_key))
+            return a.checkpoint if a and a.state == 'responded' else None
 
     async def preview(self, actor, command):
         cap = capability(command.operation)

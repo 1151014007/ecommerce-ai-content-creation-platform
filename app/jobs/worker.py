@@ -20,6 +20,9 @@ class Context:
         self.db, self.cfg = runner.db, runner.cfg
 
     async def external(self, step_key, action):
+        cached = await self.runner.cached_attempt(self.lease, step_key)
+        if cached is not None:
+            return cached
         if not self.cfg.cloud_enabled or not self.cfg.dashscope_api_key.get_secret_value():
             raise DomainError(403, 'cloud_disabled', '云调用未开启或密钥未配置')
         attempt = await self.runner.begin_attempt(self.lease, step_key)

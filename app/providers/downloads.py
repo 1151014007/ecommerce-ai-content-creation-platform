@@ -10,6 +10,14 @@ from httpcore._backends.auto import AutoBackend
 from app.contracts import DomainError
 
 
+def secure_result_url(url):
+    u = urlsplit(url)
+    if u.scheme == 'http' and u.hostname and '.oss-' in u.hostname and u.hostname.endswith('.aliyuncs.com') and not u.username and not u.password and u.port in (None, 80):
+        url = u._replace(scheme='https', netloc=u.hostname).geturl()
+    check_url(url)
+    return url
+
+
 def check_url(url):
     u = urlsplit(url)
     if u.scheme != 'https' or u.username or u.password or u.port not in (None, 443) or \
@@ -48,7 +56,7 @@ async def download_result(url, max_bytes=100 * 1024**2):
     async with httpx.AsyncClient(transport=transport, follow_redirects=False, trust_env=False,
                                   timeout=httpx.Timeout(120, connect=15)) as client:
         for _ in range(4):
-            check_url(url)
+            url = secure_result_url(url)
             async with client.stream('GET', url) as response:
                 if response.status_code in {301, 302, 303, 307, 308}:
                     url = str(response.url.join(response.headers['location']))
