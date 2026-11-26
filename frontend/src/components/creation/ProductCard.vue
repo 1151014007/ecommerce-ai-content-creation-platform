@@ -9,7 +9,7 @@ const form = reactive({ product_name: '', sku: '', brand: '', facts: [], asset_i
 async function refresh() { try { items.value = await cards.list() } catch (e) { error.value = e.message } }
 onMounted(refresh)
 function select(event) { const card = items.value.find(x => x.id === event.target.value); current.value = card; emit('update:modelValue', card || null) }
-function edit(fresh = false) { current.value = fresh ? null : props.modelValue; Object.assign(form, current.value ? structuredClone(current.value.data) : { product_name: '', sku: '', brand: '', facts: [], asset_ids: [], price_valid_until: null }); editing.value = true; error.value = '' }
+function edit(fresh = false) { current.value = fresh ? null : props.modelValue; Object.assign(form, current.value ? JSON.parse(JSON.stringify(current.value.data)) : { product_name: '', sku: '', brand: '', facts: [], asset_ids: [], price_valid_until: null }); editing.value = true; error.value = '' }
 function addFact() { form.facts.push({ id: crypto.randomUUID(), name: '', value: '', confirmed: true, source: '作者录入' }) }
 async function save() { busy.value = true; error.value = ''; try { const r = current.value ? await cards.update(current.value.card_id, form, current.value.revision) : await cards.create(form); emit('update:modelValue', r); current.value = r; editing.value = false; await refresh() } catch (e) { error.value = e.message } finally { busy.value = false } }
 </script>

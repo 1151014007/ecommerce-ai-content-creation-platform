@@ -13,9 +13,13 @@ from app.features.assets.router import router as assets_router
 from app.features.cards.router import router as cards_router
 from app.features.works.router import router as works_router
 from app.jobs.router import router as jobs_router
+from app.features.copy.router import router as copy_router
+from app.jobs.load import load_handlers
+from app.api.v1.settings import router as settings_router
 
 
 def create_app(settings: Settings | None = None, database: Database | None = None) -> FastAPI:
+    load_handlers()
     cfg = settings or get_settings()
 
     @asynccontextmanager
@@ -30,7 +34,7 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
     application.state.settings = cfg
     application.state.db = database
     application.include_router(auth_router)
-    for router in (assets_router, cards_router, works_router, jobs_router):
+    for router in (assets_router, cards_router, works_router, jobs_router, copy_router, settings_router):
         application.include_router(router)
     application.add_middleware(
         CORSMiddleware, allow_origins=cfg.cors_origins.split(","), allow_credentials=True,

@@ -70,6 +70,8 @@ async def run_once(runner, worker_id='worker'):
 
 
 async def main():
+    from app.jobs.load import load_handlers
+    load_handlers()
     cfg = get_settings()
     cfg.validate_runtime()
     db = Database(cfg.database_url)
