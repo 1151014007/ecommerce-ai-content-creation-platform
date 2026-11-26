@@ -78,39 +78,42 @@ class JobService:
                     'expires_at': q.expires_at.isoformat(), 'enabled': cap.lane == 'local' or self.cfg.cloud_enabled}
 
     async def execute(self, actor, command, quote_id, idempotency_key):
+        async with self.db.session() as s:
+            return await self.execute_in_session(s, actor, command, quote_id, idempotency_key)
+
+    async def execute_in_session(self, s, actor, command, quote_id, idempotency_key):
         cap = capability(command.operation)
         if not idempotency_key or len(idempotency_key) > 120:
             raise DomainError(422, 'idempotency_required', '请携带有效的 Idempotency-Key')
         digest = content_hash(command.model_dump(mode='json'))
-        async with self.db.session() as s:
-            await s.execute(text('SELECT pg_advisory_xact_lock(hashtext(:name))'),
-                            {'name': self.db.schema + ':creator-budget'})
-            # Serializes this owner's reservations and duplicate HTTP requests across processes.
-            await s.scalar(select(User).where(User.id == actor.user_id).with_for_update())
-            previous = await s.scalar(select(Job).where(Job.owner_id == actor.user_id,
-                Job.operation == cap.name, Job.idempotency_key == idempotency_key))
-            if previous:
-                if previous.command_hash != digest:
-                    raise DomainError(409, 'idempotency_conflict', '同一幂等键已用于另一组参数')
-                return view(previous)
-            q = await s.scalar(select(Quote).where(Quote.id == quote_id, Quote.owner_id == actor.user_id).with_for_update())
-            if q is None or q.command_hash != digest or q.expires_at <= now() or q.consumed_job_id:
-                raise DomainError(409, 'quote_invalid', '预览已过期、已使用或参数已变化，请重新预览')
-            current_amount, current_metrics = estimate(self.cfg, command, cap.lane)
-            if current_metrics.get('model') != q.metrics.get('model') or (cap.lane == 'cloud' and
-                    current_amount * Decimal(str(q.metrics['requests'])) != q.amount):
-                raise DomainError(409, 'quote_changed', '模型或预留计量配置已变化，请重新预览任务')
-            base = await owned_work_revision(s, actor, command.base_revision_id)
-            if base.work_id != command.work_id:
-                raise DomainError(404, 'revision_missing', '作品版本不匹配')
-            job = Job(owner_id=actor.user_id, operation=cap.name, idempotency_key=idempotency_key,
-                      command_hash=digest, command={**command.model_dump(mode='json'), '_plan': q.metrics}, lane=cap.lane, status='queued')
-            s.add(job)
-            await s.flush()
-            await reserve(s, self.cfg, actor, job, q.amount)
-            q.consumed_job_id = job.id
-            emit(s, job, 'queued')
-            return view(job)
+        await s.execute(text('SELECT pg_advisory_xact_lock(hashtext(:name))'),
+                        {'name': self.db.schema + ':creator-budget'})
+        # Serializes this owner's reservations and duplicate HTTP requests across processes.
+        await s.scalar(select(User).where(User.id == actor.user_id).with_for_update())
+        previous = await s.scalar(select(Job).where(Job.owner_id == actor.user_id,
+            Job.operation == cap.name, Job.idempotency_key == idempotency_key))
+        if previous:
+            if previous.command_hash != digest:
+                raise DomainError(409, 'idempotency_conflict', '同一幂等键已用于另一组参数')
+            return view(previous)
+        q = await s.scalar(select(Quote).where(Quote.id == quote_id, Quote.owner_id == actor.user_id).with_for_update())
+        if q is None or q.command_hash != digest or q.expires_at <= now() or q.consumed_job_id:
+            raise DomainError(409, 'quote_invalid', '预览已过期、已使用或参数已变化，请重新预览')
+        current_amount, current_metrics = estimate(self.cfg, command, cap.lane)
+        if current_metrics.get('model') != q.metrics.get('model') or (cap.lane == 'cloud' and
+                current_amount * Decimal(str(q.metrics['requests'])) != q.amount):
+            raise DomainError(409, 'quote_changed', '模型或预留计量配置已变化，请重新预览任务')
+        base = await owned_work_revision(s, actor, command.base_revision_id)
+        if base.work_id != command.work_id:
+            raise DomainError(404, 'revision_missing', '作品版本不匹配')
+        job = Job(owner_id=actor.user_id, operation=cap.name, idempotency_key=idempotency_key,
+                  command_hash=digest, command={**command.model_dump(mode='json'), '_plan': q.metrics}, lane=cap.lane, status='queued')
+        s.add(job)
+        await s.flush()
+        await reserve(s, self.cfg, actor, job, q.amount)
+        q.consumed_job_id = job.id
+        emit(s, job, 'queued')
+        return view(job)
 
     async def claim(self, worker_id):
         async with self.db.session() as s:
