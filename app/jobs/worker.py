@@ -56,7 +56,10 @@ async def run_once(runner, worker_id='worker'):
     except ProviderError as e:
         await runner.fail(lease, str(e), uncertain=e.uncertain, no_charge=e.no_charge)
     except DomainError as e:
-        if e.code != 'stale_lease':
+        if e.code == 'job_cancelled':
+            with contextlib.suppress(DomainError):
+                await runner.mark_cancelled(lease)
+        elif e.code != 'stale_lease':
             await runner.fail(lease, e.message, uncertain=e.code == 'unknown_attempt')
     except Exception as e:
         # Never log raw SDK errors/URLs/payloads or credentials.
@@ -64,7 +67,7 @@ async def run_once(runner, worker_id='worker'):
         await runner.fail(lease, '任务处理未完成，请查看本地服务状态；不会自动重新调用模型')
     finally:
         heart.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
+        with contextlib.suppress(asyncio.CancelledError, DomainError):
             await heart
     return True
 

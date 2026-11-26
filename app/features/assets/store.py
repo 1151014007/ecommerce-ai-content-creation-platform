@@ -12,6 +12,7 @@ from app.contracts import DomainError
 
 Image.MAX_IMAGE_PIXELS = 32_000_000
 MIMES = {'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp',
+         'application/x-subrip': '.srt', 'text/plain': '.txt', 'application/json': '.json',
          'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/mpeg': '.mp3',
          'audio/mp4': '.m4a', 'audio/webm': '.webm', 'video/mp4': '.mp4', 'video/webm': '.webm'}
 
@@ -69,7 +70,7 @@ def probe_media(path: Path, ffprobe: str, mime: str) -> dict:
         if not formats.intersection(expected) or not 0 < duration <= 120:
             raise ValueError('Unsupported media')
         return {'duration': duration, 'width': stream.get('width'), 'height': stream.get('height'),
-                'codec': stream['codec_name']}
+                'codec': stream['codec_name'], 'has_audio': any(s['codec_type'] == 'audio' for s in streams)}
     except FileNotFoundError:
         raise DomainError(503, 'media_tools_missing', '请先配置 FFmpeg 和 ffprobe') from None
     except (ValueError, KeyError, StopIteration, subprocess.SubprocessError):

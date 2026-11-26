@@ -5,3 +5,4 @@ def load_handlers():
     import app.features.layouts.service  # noqa: F401
     import app.features.audio.service  # noqa: F401
     import app.features.video.service  # noqa: F401
+    import app.features.video.composition  # noqa: F401

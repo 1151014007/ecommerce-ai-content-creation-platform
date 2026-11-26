@@ -29,7 +29,15 @@ async def save_bytes(db, cfg, actor, name: str, data: bytes, mime: str, source='
     if len(data) > limit:
         raise DomainError(413, 'file_too_large', f'文件超过 {limit // 1024**2} MiB')
     store = AssetStore(cfg.media_root)
-    if mime.startswith('image/'):
+    if mime in {'application/x-subrip', 'text/plain', 'application/json'}:
+        if len(data) > 1024**2:
+            raise DomainError(413, 'text_too_large', '文字产物超过 1 MiB')
+        try:
+            text = data.decode('utf-8')
+        except UnicodeDecodeError:
+            raise DomainError(422, 'invalid_text', '文字产物需要 UTF-8 编码') from None
+        info = {'characters': len(text)}
+    elif mime.startswith('image/'):
         info = await asyncio.to_thread(inspect_image, data, mime)
     else:
         store.root.mkdir(parents=True, exist_ok=True)
@@ -58,6 +66,8 @@ async def save_bytes(db, cfg, actor, name: str, data: bytes, mime: str, source='
 
 async def upload_asset(db, cfg, actor, file, source='user_upload'):
     mime = (file.content_type or '').split(';')[0]
+    if not mime.startswith(('image/', 'audio/', 'video/')):
+        raise DomainError(422, 'unsupported_upload', '素材上传仅支持图片、音频和视频')
     limit = (20 if mime.startswith('image/') else 100 if mime.startswith('video/') else 25) * 1024**2
     data = await file.read(limit + 1)
     return await save_bytes(db, cfg, actor, file.filename or 'asset', data, mime, source)

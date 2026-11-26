@@ -261,6 +261,21 @@ class JobService:
             emit(s, j, 'cancel_requested')
             return view(j)
 
+    async def cancellation_requested(self, lease):
+        async with self.db.session() as s:
+            j = await s.get(Job, lease.job_id)
+            return j is None or j.fence != lease.fence or j.status == 'cancel_requested'
+
+    async def mark_cancelled(self, lease):
+        async with self.db.session() as s:
+            j = await self.fenced(s, lease)
+            if j.lane != 'local':
+                raise DomainError(409, 'external_cancellation', '已发云请求需要核对结果')
+            j.status, j.lease_until = 'cancelled', None
+            (await s.get(Reservation, j.id)).status = 'released'
+            emit(s, j, 'cancelled')
+            return view(j)
+
     async def reconcile(self, actor, job_id, data):
         data = ReconcileInput.model_validate(data)
         async with self.db.session() as s:
