@@ -8,7 +8,7 @@ const prompt = ref(''), original = ref(false), allowChange = ref(false), region 
 const defaultLayout = () => ({ schema_version: 1, kind: 'product_image', canvas: { width: 1080, height: 1080, color: '#ffffff' }, transform: { x: 140, y: 230, width: 800, height: 750 }, text_layers: [] })
 const layout = computed(() => ({ ...defaultLayout(), ...props.modelValue, canvas: props.modelValue?.canvas || defaultLayout().canvas, transform: props.modelValue?.transform || defaultLayout().transform, text_layers: props.modelValue?.text_layers || [] }))
 const preview = computed(() => original.value ? layout.value.source_asset_id : layout.value.preview_asset_id)
-function update(key, value) { emit('update:modelValue', { ...JSON.parse(JSON.stringify(layout.value)), [key]: value }) }
+function update(key, value) { region.value = null; emit('update:modelValue', { ...JSON.parse(JSON.stringify(layout.value)), preview_asset_id: null, [key]: value }) }
 function setCanvas(key, value) { update('canvas', { ...layout.value.canvas, [key]: value }) }
 function ratio(value) { const [w, h] = value.split(':').map(Number); const width = 1080, height = Math.round(width / w * h); emit('update:modelValue', { ...layout.value, canvas: { ...layout.value.canvas, width, height }, transform: { x: 140, y: Math.round(height * .22), width: 800, height: Math.round(height * .7) } }) }
 function text(index, key, value) { const layers = JSON.parse(JSON.stringify(layout.value.text_layers)); layers[index][key] = value; update('text_layers', layers) }

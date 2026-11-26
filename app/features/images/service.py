@@ -58,7 +58,10 @@ async def render_layout(ctx, layout):
     bg = (await read_image(ctx, layout.background_asset_id))[1] if layout.background_asset_id else None
     logo = (await read_image(ctx, layout.logo_asset_id))[1] if layout.logo_asset_id else None
     data = await asyncio.to_thread(compose, layout, fg, bg, ctx.cfg.chinese_font_path, logo)
-    return await save_render(ctx, layout.model_dump(mode='json'), data)
+    result = await save_render(ctx, layout.model_dump(mode='json'), data)
+    result['asset_ids'].extend(str(a) for a in [layout.foreground_asset_id, layout.background_asset_id,
+                                              layout.logo_asset_id] if a)
+    return result
 
 
 @register('image.compose')
