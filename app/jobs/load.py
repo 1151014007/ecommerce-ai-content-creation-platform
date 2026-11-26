@@ -6,3 +6,4 @@ def load_handlers():
     import app.features.audio.service  # noqa: F401
     import app.features.video.service  # noqa: F401
     import app.features.video.composition  # noqa: F401
+    import app.features.adapt.service  # noqa: F401

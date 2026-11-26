@@ -5,5 +5,6 @@ import './style.css'
 import './workspace.css'
 import './theme.css'
 import './media.css'
+import './adapt.css'
 
 createApp(App).use(router).mount('#app')

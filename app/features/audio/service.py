@@ -100,7 +100,8 @@ async def synthesize(ctx, command, snapshot):
             a = await save_bytes(ctx.db, ctx.cfg, ctx.actor, 'voice.wav', combined.read_bytes(), 'audio/wav', 'aliyun_tts',
                                   {'model': ctx.cfg.tts_model, 'voice': params.voice or ctx.cfg.tts_voice, 'speed': params.speed})
             ids.append(a['id'])
-        return {'document': {'kind': 'voice', 'audio_asset_id': a['id'], 'duration_ms': offset,
+        return {'document': {'kind': 'voice', 'language': (snapshot.get('document') or {}).get('language', 'zh-CN'),
+            'audio_asset_id': a['id'], 'duration_ms': offset,
             'text': '\n'.join(params.segments or [params.text]), 'voice': params.voice or ctx.cfg.tts_voice,
             'speed': params.speed, 'cues': [c.model_dump() for c in cues], 'parts': ids[:-1]}, 'asset_ids': ids,
             'usage': {'parts': usage, 'basis': 'credits_unmeasured'}}
