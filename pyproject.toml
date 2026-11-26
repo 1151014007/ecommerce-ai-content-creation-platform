@@ -17,6 +17,7 @@ dependencies = [
   "psycopg[binary]>=3.3,<4",
   "tos>=2.9,<3",
   "langgraph>=1.0,<2",
+  "rembg[cpu]>=2.0.72,<3",
 ]
 
 [dependency-groups]

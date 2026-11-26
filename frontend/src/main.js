@@ -4,5 +4,6 @@ import { router } from './router'
 import './style.css'
 import './workspace.css'
 import './theme.css'
+import './media.css'
 
 createApp(App).use(router).mount('#app')
