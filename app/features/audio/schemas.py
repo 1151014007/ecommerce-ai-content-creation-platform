@@ -9,7 +9,7 @@ class SubtitleCue(BaseModel):
     start_ms: int = Field(ge=0, le=120000)
     end_ms: int = Field(gt=0, le=120000)
     text: str = Field(min_length=1, max_length=3000)
-    timing_source: Literal['word', 'segment', 'tts_audio', 'manual'] = 'manual'
+    timing_source: Literal['word', 'segment', 'tts_audio', 'manual', 'retimed'] = 'manual'
 
     @model_validator(mode='after')
     def timing(self):

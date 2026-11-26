@@ -4,9 +4,9 @@
 !.env.example
 .local/
 .superpowers/
-data/
-exports/
-logs/
+/data/
+/exports/
+/logs/
 *.log
 *.sqlite*
 

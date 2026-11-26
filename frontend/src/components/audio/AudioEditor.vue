@@ -8,12 +8,13 @@ const emit = defineEmits(['update:modelValue', 'run', 'asset-added'])
 const tab = ref('voice'), script = ref(''), voices = ref([]), voice = ref('longanlingxin'), speed = ref(1), split = ref(false), files = ref([]), selected = ref(''), error = ref(''), recording = ref(false), uploading = ref(false)
 const doc = computed(() => props.modelValue || {})
 const cues = computed(() => doc.value.cues || [])
-const timing = { word: '真实词级', segment: '片段边界', tts_audio: '配音实长', manual: '手动调整' }
+const timing = { word: '真实词级', segment: '片段边界', tts_audio: '配音实长', manual: '手动调整', retimed: '调速推算' }
 watch(() => doc.value.text, value => { script.value = value || '' }, { immediate: true })
-let recorder = null, stream = null
+let recorder = null, stream = null, recordTimer = null, disposed = false
 async function refresh() { files.value = (await assets.list()).filter(a => a.mime.startsWith('audio/') || a.mime.startsWith('video/')) }
 onMounted(async () => { try { const options = await request('/audio/options'); voices.value = options.voices; voice.value = options.default_voice; await refresh() } catch (e) { error.value = e.message } })
-onUnmounted(() => { if (recorder?.state === 'recording') recorder.stop(); stream?.getTracks().forEach(t => t.stop()) })
+onUnmounted(() => { disposed = true; clearTimeout(recordTimer); if (recorder?.state === 'recording') recorder.stop(); stream?.getTracks().forEach(t => t.stop()); window.removeEventListener('assets:changed', refresh) })
+onMounted(() => window.addEventListener('assets:changed', refresh))
 function synthesize() { const parts = split.value ? script.value.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean) : []; if (parts.length > 3) { error.value = '首版最多分 3 段配音，请减少空行分段'; return } emit('run', { operation: 'audio.tts', params: { text: script.value, segments: parts, voice: voice.value, speed: speed.value } }) }
 function adjust() { emit('run', { operation: 'audio.adjust', params: { asset_id: doc.value.audio_asset_id, speed: speed.value } }) }
 function transcribe() { emit('asset-added', selected.value); emit('run', { operation: 'audio.asr', params: { asset_id: selected.value } }) }
@@ -22,13 +23,13 @@ function remove(index) { emit('update:modelValue', { ...doc.value, cues: cues.va
 function splitCue(index) { const d = JSON.parse(JSON.stringify(doc.value)), c = d.cues[index], time = Math.round((c.start_ms + c.end_ms) / 2), chars = Math.ceil(c.text.length / 2); if (time <= c.start_ms || !c.text.slice(chars)) return; d.cues.splice(index, 1, { ...c, end_ms: time, text: c.text.slice(0, chars), timing_source: 'manual' }, { ...c, id: crypto.randomUUID(), start_ms: time, text: c.text.slice(chars), timing_source: 'manual' }); emit('update:modelValue', d) }
 async function record() {
   error.value = ''
-  if (recording.value) { recorder.stop(); recording.value = false; stream?.getTracks().forEach(t => t.stop()); return }
+  if (recording.value) { clearTimeout(recordTimer); recorder.stop(); recording.value = false; stream?.getTracks().forEach(t => t.stop()); return }
   try {
     if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('当前浏览器不支持录音，请上传已有音频')
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const chunks = []
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true }); if (disposed) { stream.getTracks().forEach(t => t.stop()); return } const chunks = []
     recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' }); recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data) }
-    recorder.onstop = async () => { stream?.getTracks().forEach(t => t.stop()); uploading.value = true; try { const a = await assets.upload(new File(chunks, 'recording.webm', { type: 'audio/webm' }), 'self_created'); await refresh(); selected.value = a.id; emit('asset-added', a.id) } catch (e) { error.value = e.message } finally { uploading.value = false } }
-    recorder.start(); recording.value = true
+    recorder.onstop = async () => { clearTimeout(recordTimer); recording.value = false; stream?.getTracks().forEach(t => t.stop()); if (disposed) return; uploading.value = true; try { const a = await assets.upload(new File(chunks, 'recording.webm', { type: 'audio/webm' }), 'self_created'); await refresh(); selected.value = a.id; emit('asset-added', a.id) } catch (e) { error.value = e.message } finally { uploading.value = false } }
+    recorder.start(); recording.value = true; recordTimer = setTimeout(() => { if (recorder?.state === 'recording') recorder.stop() }, 120000)
   } catch (e) { stream?.getTracks().forEach(t => t.stop()); error.value = e.message }
 }
 async function downloadSrt() { if (!props.revisionId || props.dirty) { error.value = '请先保存字幕编辑，再下载 SRT'; return } try { await downloadFile(`/audio/${props.revisionId}/srt`, 'draft-subtitles.srt') } catch (e) { error.value = e.message } }

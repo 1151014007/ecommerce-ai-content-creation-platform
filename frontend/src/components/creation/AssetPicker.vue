@@ -1,12 +1,13 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { assets } from '../../features/assets/api'
 import Icon from '../Icon.vue'
 const props = defineProps({ modelValue: { type: Array, default: () => [] } })
 const emit = defineEmits(['update:modelValue', 'uploaded'])
 const items = ref([]), busy = ref(false), error = ref('')
 async function refresh() { try { items.value = await assets.list() } catch (e) { error.value = e.message } }
-onMounted(refresh)
+onMounted(() => { refresh(); window.addEventListener('assets:changed', refresh) })
+onUnmounted(() => window.removeEventListener('assets:changed', refresh))
 function toggle(id) { emit('update:modelValue', props.modelValue.includes(id) ? props.modelValue.filter(x => x !== id) : [...props.modelValue, id]) }
 async function upload(event) {
   const file = event.target.files?.[0]; if (!file) return

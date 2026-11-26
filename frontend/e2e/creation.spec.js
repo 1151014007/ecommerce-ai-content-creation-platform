@@ -1,0 +1,20 @@
+import { test, expect } from '@playwright/test'
+import { login, product } from './helpers'
+test('product to editable copy, saved revisions and private templates', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message))
+  await login(page); const { card } = await product(page)
+  await page.reload(); await page.locator('.product-card select').selectOption(card.id)
+  await page.getByRole('button', { name: /也可以直接开始写/ }).click()
+  await page.locator('.copy-editor textarea').first().fill('随行杯，350ml 的日常陪伴')
+  await page.getByRole('button', { name: /^保存/ }).first().click()
+  await expect(page.getByRole('status')).toContainText('已保存')
+  await page.reload(); await expect(page.locator('.copy-editor textarea').first()).toHaveValue('随行杯，350ml 的日常陪伴')
+  await page.getByRole('button', { name: '更多 ···' }).click(); await page.getByRole('button', { name: '保存为模板' }).click()
+  await expect(page.getByRole('status')).toContainText('配方已保存')
+  await page.getByRole('button', { name: '更多 ···' }).click(); await page.getByRole('button', { name: '版本历史与对比' }).click()
+  await expect(page.getByRole('dialog', { name: '版本历史' })).toBeVisible()
+  await page.getByRole('button', { name: '关闭', exact: true }).click()
+  await page.locator('.main-nav').getByText('模板', { exact: true }).click()
+  await expect(page.locator('.saved-recipes')).toContainText('配方')
+  expect(errors).toEqual([])
+})

@@ -54,3 +54,4 @@ class ImageParams(BaseModel):
     layout: ImageLayout | None = None
     region: tuple[int, int, int, int] | None = None
     allow_product_change: bool = False
+    edit_target: Literal['background', 'flatten'] = 'background'

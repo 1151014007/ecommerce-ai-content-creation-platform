@@ -27,6 +27,9 @@ class AliyunClient:
             raise ProviderError(safe.get(r.status_code, f'模型服务返回错误（HTTP {r.status_code}）'),
                                 uncertain=r.status_code >= 500, no_charge=r.status_code in {401, 403, 429})
         try:
-            return r.json()
+            result = r.json()
+            if not isinstance(result, dict):
+                raise ValueError('Expected object')
+            return result
         except ValueError:
             raise ProviderError('模型返回格式异常，需要核对结果', uncertain=True) from None

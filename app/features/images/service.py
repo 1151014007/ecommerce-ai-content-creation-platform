@@ -3,7 +3,7 @@ from copy import deepcopy
 from io import BytesIO
 from uuid import UUID
 
-from PIL import Image
+from PIL import Image, ImageOps, ImageColor
 
 from app.contracts import DomainError
 from app.features.assets.service import owned_asset, save_bytes
@@ -26,7 +26,7 @@ async def read_image(ctx, asset_id):
         try:
             with Image.open(path) as image:
                 image.load()
-                return a, image.convert('RGBA')
+                return a, ImageOps.exif_transpose(image).convert('RGBA')
         except OSError:
             raise DomainError(410, 'asset_missing', '图片文件缺失或已损坏') from None
 
@@ -84,8 +84,20 @@ async def generate(ctx, command, snapshot):
     if command.operation == 'image.edit':
         if not params.asset_id:
             raise DomainError(422, 'image_required', '请选择需要修改的图片')
-        a, original = await read_image(ctx, params.asset_id)
-        if not params.region and not params.allow_product_change:
+        if params.edit_target == 'background':
+            # Edit only the background; text and product remain independent editable layers.
+            size = (layout.canvas.width, layout.canvas.height)
+            original = Image.new('RGBA', size, ImageColor.getcolor(layout.canvas.color, 'RGBA'))
+            if layout.background_asset_id:
+                _, bg = await read_image(ctx, layout.background_asset_id)
+                original.alpha_composite(ImageOps.fit(bg, size))
+            base = await save_bytes(ctx.db, ctx.cfg, ctx.actor, 'background-reference.png', png_bytes(original),
+                                    'image/png', 'local_composition')
+            async with ctx.db.session() as s:
+                a = await owned_asset(s, ctx.actor, UUID(base['id']))
+        else:
+            a, original = await read_image(ctx, params.asset_id)
+        if params.edit_target == 'flatten' and not params.region and not params.allow_product_change:
             raise DomainError(422, 'edit_intent_required', '全图修改可能改变商品外观，请明确确认后执行')
         if params.region:
             paste_region(original, original, params.region)  # Validate before any paid request.
@@ -104,9 +116,13 @@ async def generate(ctx, command, snapshot):
             image = image.convert('RGBA')
         if original is not None:
             image = paste_region(original, image, params.region) if params.region else image
-            result = await save_render(ctx, {**layout.model_dump(mode='json'), 'source_asset_id': str(params.asset_id),
-                'region_protected': bool(params.region)}, png_bytes(image), 'aliyun_image_edit',
-                {'model': ctx.cfg.image_edit_model, 'original_asset_id': str(params.asset_id)})
+            edited = await save_bytes(ctx.db, ctx.cfg, ctx.actor, 'edited-background.png', png_bytes(image), 'image/png',
+                'aliyun_image_edit', {'model': ctx.cfg.image_edit_model, 'original_asset_id': str(params.asset_id)})
+            if params.edit_target == 'flatten':
+                # A requested full-image edit is a new raster base, never stale layer references.
+                layout.foreground_asset_id, layout.logo_asset_id, layout.text_layers = None, None, []
+            layout.background_asset_id = UUID(edited['id'])
+            result = await render_layout(ctx, layout)
         else:
             bg = await save_bytes(ctx.db, ctx.cfg, ctx.actor, 'generated-background.png', png_bytes(image), 'image/png',
                                   'aliyun_generation', {'model': ctx.cfg.image_model})

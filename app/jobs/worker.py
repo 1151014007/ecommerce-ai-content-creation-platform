@@ -67,7 +67,7 @@ async def run_once(runner, worker_id='worker'):
         await runner.fail(lease, '任务处理未完成，请查看本地服务状态；不会自动重新调用模型')
     finally:
         heart.cancel()
-        with contextlib.suppress(asyncio.CancelledError, DomainError):
+        with contextlib.suppress(asyncio.CancelledError, Exception):
             await heart
     return True
 
@@ -82,8 +82,12 @@ async def main():
     worker_id = 'creator-' + uuid4().hex[:12]
     try:
         while True:
-            if not await run_once(runner, worker_id):
-                await asyncio.sleep(1)
+            try:
+                if not await run_once(runner, worker_id):
+                    await asyncio.sleep(1)
+            except Exception as e:
+                logger.error('Worker temporarily unavailable: %s', type(e).__name__)
+                await asyncio.sleep(5)
     finally:
         await db.close()
 

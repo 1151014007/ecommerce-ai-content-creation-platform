@@ -29,7 +29,8 @@ def to_srt(cues):
 
 def retime(cues, old_duration, new_duration):
     ratio = new_duration / old_duration
-    return [c.model_copy(update={'start_ms': round(c.start_ms * ratio), 'end_ms': round(c.end_ms * ratio)}) for c in cues]
+    return [c.model_copy(update={'start_ms': round(c.start_ms * ratio), 'end_ms': round(c.end_ms * ratio),
+                                'timing_source': 'retimed'}) for c in cues]
 
 
 def asr_cues(response, start_ms, end_ms):
