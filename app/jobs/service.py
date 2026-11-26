@@ -1,14 +1,15 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from uuid import UUID
+from pydantic import ValidationError
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 
 from app.contracts import Actor, DomainError
 from app.features.works.service import content_hash, owned_work_revision, propose_in_session
 from app.jobs.budget import estimate, reserve
 from app.jobs.events import emit
-from app.jobs.handlers import capability
+from app.jobs.handlers import capability, PREFLIGHTS
 from app.jobs.models import Attempt, Job, Quote, Reservation
 from app.jobs.schemas import JobLease, ReconcileInput
 from app.models.identity import User
@@ -56,6 +57,13 @@ class JobService:
             if r.work_id != command.work_id:
                 raise DomainError(404, 'revision_missing', '作品版本不匹配')
             amount, metrics = estimate(self.cfg, command, cap.lane)
+            if cap.name in PREFLIGHTS:
+                try:
+                    prepared = await PREFLIGHTS[cap.name](self.db, self.cfg, actor, command)
+                except ValidationError:
+                    raise DomainError(422, 'invalid_parameters', '创作参数无效，请检查内容长度、素材或选项') from None
+                metrics.update(prepared)
+                amount *= Decimal(str(metrics['requests'])) if cap.lane == 'cloud' else 1
             q = Quote(owner_id=actor.user_id, command_hash=content_hash(encoded), operation=cap.name,
                       amount=amount, unit='credits', metrics=metrics, expires_at=now() + timedelta(minutes=15))
             s.add(q)
@@ -87,7 +95,7 @@ class JobService:
             if base.work_id != command.work_id:
                 raise DomainError(404, 'revision_missing', '作品版本不匹配')
             job = Job(owner_id=actor.user_id, operation=cap.name, idempotency_key=idempotency_key,
-                      command_hash=digest, command=command.model_dump(mode='json'), lane=cap.lane, status='queued')
+                      command_hash=digest, command={**command.model_dump(mode='json'), '_plan': q.metrics}, lane=cap.lane, status='queued')
             s.add(job)
             await s.flush()
             await reserve(s, self.cfg, actor, job, q.amount)
@@ -130,7 +138,7 @@ class JobService:
                     job.lease_until = now() + timedelta(seconds=self.cfg.job_lease_seconds)
                     emit(s, job, 'running')
                     return JobLease(job_id=job.id, fence=job.fence, worker_id=worker_id,
-                                    command=job.command)
+                                    command=job.command, plan=job.command.get('_plan', {}))
             return None
 
     async def fenced(self, session, lease):
@@ -154,6 +162,9 @@ class JobService:
                 if a.state == 'dispatched' and not a.provider_task_id:
                     raise DomainError(409, 'unknown_attempt', '上次调用结果未知，不能再次发送')
                 return {'id': str(a.id), 'state': a.state, 'task_id': a.provider_task_id, 'checkpoint': a.checkpoint}
+            count = await s.scalar(select(func.count()).select_from(Attempt).where(Attempt.job_id == j.id))
+            if count >= j.command.get('_plan', {}).get('requests', 1):
+                raise DomainError(409, 'request_limit', '已达到预览中确认的模型请求数量')
             a = Attempt(job_id=j.id, step_key=step_key, state='dispatched')
             s.add(a)
             await s.flush()

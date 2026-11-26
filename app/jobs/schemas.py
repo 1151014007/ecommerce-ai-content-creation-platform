@@ -15,6 +15,7 @@ class JobLease(BaseModel):
     fence: int
     worker_id: str
     command: CapabilityCommand
+    plan: dict = Field(default_factory=dict)
 
 
 class ReconcileInput(BaseModel):

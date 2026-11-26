@@ -3,3 +3,4 @@ def load_handlers():
     import app.features.copy.service  # noqa: F401
     import app.features.images.service  # noqa: F401
     import app.features.layouts.service  # noqa: F401
+    import app.features.audio.service  # noqa: F401

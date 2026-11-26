@@ -13,7 +13,7 @@ from app.contracts import DomainError
 Image.MAX_IMAGE_PIXELS = 32_000_000
 MIMES = {'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp',
          'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/mpeg': '.mp3',
-         'audio/mp4': '.m4a', 'video/mp4': '.mp4', 'video/webm': '.webm'}
+         'audio/mp4': '.m4a', 'audio/webm': '.webm', 'video/mp4': '.mp4', 'video/webm': '.webm'}
 
 
 class AssetStore:
@@ -65,7 +65,7 @@ def probe_media(path: Path, ffprobe: str, mime: str) -> dict:
         formats = set(doc['format']['format_name'].split(','))
         expected = {'audio/wav': {'wav'}, 'audio/x-wav': {'wav'}, 'audio/mpeg': {'mp3'},
                     'audio/mp4': {'mov', 'mp4', 'm4a'}, 'video/mp4': {'mov', 'mp4'},
-                    'video/webm': {'matroska', 'webm'}}[mime]
+                    'audio/webm': {'matroska', 'webm'}, 'video/webm': {'matroska', 'webm'}}[mime]
         if not formats.intersection(expected) or not 0 < duration <= 120:
             raise ValueError('Unsupported media')
         return {'duration': duration, 'width': stream.get('width'), 'height': stream.get('height'),
