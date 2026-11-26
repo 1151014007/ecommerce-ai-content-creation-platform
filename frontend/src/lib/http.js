@@ -25,3 +25,10 @@ export const auth = {
   login: (username, password) => request('/auth/login', { method: 'POST', body: { username, password } }),
   logout: () => request('/auth/logout', { method: 'POST' }),
 }
+
+export async function downloadFile(path, filename) {
+  const response = await fetch(`/api/v1${path}`, { credentials: 'include' })
+  if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})))
+  const url = URL.createObjectURL(await response.blob()), link = document.createElement('a')
+  link.href = url; link.download = filename; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

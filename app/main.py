@@ -20,6 +20,7 @@ from app.features.layouts.router import router as layouts_router
 from app.features.audio.router import router as audio_router
 from app.features.templates.router import router as templates_router
 from app.features.templates.batch_router import router as batches_router
+from app.features.exports.router import router as exports_router
 
 
 def create_app(settings: Settings | None = None, database: Database | None = None) -> FastAPI:
@@ -38,7 +39,7 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
     application.state.settings = cfg
     application.state.db = database
     application.include_router(auth_router)
-    for router in (assets_router, cards_router, works_router, jobs_router, copy_router, settings_router, layouts_router, audio_router, templates_router, batches_router):
+    for router in (assets_router, cards_router, works_router, jobs_router, copy_router, settings_router, layouts_router, audio_router, templates_router, batches_router, exports_router):
         application.include_router(router)
     application.add_middleware(
         CORSMiddleware, allow_origins=cfg.cors_origins.split(","), allow_credentials=True,
