@@ -9,6 +9,9 @@ from app.contracts import DomainError
 from app.core.config import Settings, get_settings
 from app.core.db import Database
 from app.api.v1.auth import router as auth_router
+from app.features.assets.router import router as assets_router
+from app.features.cards.router import router as cards_router
+from app.features.works.router import router as works_router
 
 
 def create_app(settings: Settings | None = None, database: Database | None = None) -> FastAPI:
@@ -26,6 +29,8 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
     application.state.settings = cfg
     application.state.db = database
     application.include_router(auth_router)
+    for router in (assets_router, cards_router, works_router):
+        application.include_router(router)
     application.add_middleware(
         CORSMiddleware, allow_origins=cfg.cors_origins.split(","), allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],

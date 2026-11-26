@@ -71,3 +71,10 @@ async def seeded_user(db):
         session.add(user)
         await session.flush()
     return user
+
+
+@pytest_asyncio.fixture
+async def client(api_client, seeded_user):
+    await api_client.post('/api/v1/auth/login', json={"username": "editor", "password": "test-password-long"})
+    api_client.headers['X-CSRF-Token'] = api_client.cookies['creator_csrf']
+    return api_client
