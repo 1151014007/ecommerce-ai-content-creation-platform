@@ -1,0 +1,10 @@
+# Commerce Studio implementation
+
+- Active plan: docs/superpowers/plans/2026-11-26-Web电商内容平台实施计划书-v2.md; design: docs/superpowers/specs/2026-11-26-web-creator-design-v2.md.
+- User approved implementation on 2026-11-26. Execute continuously in this independent directory, preserving existing .env. Do not change the AI-DMP or MediaAtlas applications, databases, containers or configuration.
+- Current execution ledger is .superpowers/sdd/2026-11-26-Web电商内容平台实施计划书-v2/progress.md. Read it before resuming. .local/progress.md points to it.
+- User explicitly selected the existing Token Plan key and endpoint. ALIYUN_API_PROFILE=token_plan; no normal-Key prerequisite or silent provider fallback. SiliconFlow is embedding only; TOS uses content-creator/development/.
+- Tests never infer on real cloud by default. Real probes are small, explicit, recorded business cases. Never print credentials, auth headers or signed URLs.
+- Python tests must use an explicit TEST_DATABASE_URL ending in _test and isolated schemas. Use uv run pytest; frontend npm run test, npm run build, npx playwright test.
+- Keep real editing/exports and task recovery; no fabricated success, synthetic business statistics or empty feature pages. Scope remains lightweight Web creation, not enterprise management.
+- Keep .env, media, local reports and model weights out of Git. Do not publish or push without user instruction.

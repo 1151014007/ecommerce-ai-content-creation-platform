@@ -1,0 +1,29 @@
+# 本地凭据与运行资料
+.env
+.env.*
+!.env.example
+.local/
+.superpowers/
+data/
+exports/
+logs/
+*.log
+*.sqlite*
+
+# 依赖与构建
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# 编辑器和系统
+.idea/
+.DS_Store
+Thumbs.db
