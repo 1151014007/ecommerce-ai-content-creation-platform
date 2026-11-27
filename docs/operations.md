@@ -51,4 +51,4 @@ uv run python -m scripts.backup restore-test --directory <备份目录> --target
 
 测试使用 `_test` 库与UUID schema，E2E自建18013/18093隔离服务和worker，运行时禁止付费外网。CI仅准备阶段下载公开依赖/权重，无个人云密钥。
 
-公开前核验源码、截图、依赖与素材来源，运行release检查。当前无Git远程，收到对应仓库地址及指令后再推送。
+公开前核验源码、截图、依赖与素材来源，运行release检查。用户已授权发布到 [独立内容平台仓库](https://github.com/1151014007/ecommerce-ai-content-creation-platform)，默认分支为 `main`。CI使用临时数据库和本地媒体处理，不需要在GitHub配置个人云密钥；每次推送后检查Actions结果。

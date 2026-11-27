@@ -50,4 +50,4 @@ uv run python -m scripts.verify_container --origin http://localhost:18094 --chec
 
 Docker Hub初始连接失败后，使用现有本机代理、逐个预取官方基础镜像；只对本轮CLI设置代理，没有更改Docker Desktop或其他项目配置。构建阶段的Debian源改用官方HTTPS，加入有限重试和APT/uv下载缓存，避免网络中断后反复下载。
 
-此前文档中的“容器运行未验收”已由本次真实结果更新。远端GitHub CI仍未触发，本次结果不替代所有部署环境的验收。
+此前文档中的“容器运行未验收”已由本次真实结果更新。远端Linux验证另见 [GitHub Actions](https://github.com/1151014007/ecommerce-ai-content-creation-platform/actions/workflows/ci.yml)，本次结果不替代所有部署环境的验收。

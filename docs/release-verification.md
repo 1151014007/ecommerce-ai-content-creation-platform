@@ -7,7 +7,7 @@
 - 本地工具、数据库迁移、handler注册和Git私有文件候选检查通过。
 - 8张截图来自已加载完成的实际运行页面；Linear式灰白工作区、深色侧栏、克制紫色强调。
 - 容器：2026-11-27完成真实构建/初始化、抠图、中文PNG、H.264/AAC字幕视频、ZIP校验、重启持久化和Edge生产页面验证；详见 [Docker验收](docker-verification.md)。
-- CI工作流已准备，未在GitHub远端执行；当前未设置此项目远程仓库。
+- 发布目标为 [ecommerce-ai-content-creation-platform](https://github.com/1151014007/ecommerce-ai-content-creation-platform)，用户已于2026-11-27授权推送。每次推送的Linux离线验证结果见 [GitHub Actions](https://github.com/1151014007/ecommerce-ai-content-creation-platform/actions/workflows/ci.yml)；本地验证不替代远端CI结果。
 
 默认云/批量开关关闭，额度上限零；这轮验证仅通过独立进程临时放行，没有要求新Key或更换生成供应商。实际Credits未计量，700人工预留仍待控制台核对。账号、密钥、媒体原件、权重和原响应均不在公开候选中。
 

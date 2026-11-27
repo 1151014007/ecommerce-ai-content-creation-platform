@@ -1,5 +1,7 @@
 # Commerce Studio · 电商内容创作工作台
 
+[![Offline verification](https://github.com/1151014007/ecommerce-ai-content-creation-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/1151014007/ecommerce-ai-content-creation-platform/actions/workflows/ci.yml)
+
 从一份商品资料，完成文案、商品图、详情物料、口播字幕和短视频。面向电商运营的轻量 Web 工作台：**创作、模板、作品、设置**四个入口，保留可编辑源文件、版本与来源。
 
 ![商品图片工作区](docs/screenshots/02-product-image.png)

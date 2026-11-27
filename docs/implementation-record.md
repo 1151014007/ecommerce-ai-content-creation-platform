@@ -1,6 +1,6 @@
 # 实施取舍与最终审查记录
 
-日期：2026-11-27。实施计划共15项已落地，本机可运行；保持 `feat/web-creator`，未设置新项目远程、未推送。
+日期：2026-11-27。实施计划共15项已落地，本机可运行。用户已提供 [独立内容平台仓库](https://github.com/1151014007/ecommerce-ai-content-creation-platform) 并授权发布至 `main`，本地 `feat/web-creator` 保留。下文逐项取舍保留当时状态；后续Docker验收与远程发布进展不改写历史决定。
 
 ## 最终审查与回归
 
@@ -19,7 +19,7 @@
 ## 暂未验收的外部范围
 
 - Docker早期镜像连接受阻已于2026-11-27解决，并补齐实际构建、媒体处理、导出、重启和浏览器验证；历史取舍保留在下文，当前状态见 [Docker验收](docker-verification.md)。
-- GitHub CI已配置但未在远端运行。
+- GitHub CI已配置，发布后的各次远端结果见 [Actions](https://github.com/1151014007/ecommerce-ai-content-creation-platform/actions/workflows/ci.yml)，不以本机测试代替远端执行。
 - 七类云小样已各一次验证；其余组合和云批量不借此声称通过。实际Credits仍未计量，人工预留待控制台核对。
 - 临时执行目录的递归清理被自动执行策略拦截，未提供更具体原因；决定保留在 Git 忽略目录。代价仅为少量本地空间，不影响应用与公开候选。
 
