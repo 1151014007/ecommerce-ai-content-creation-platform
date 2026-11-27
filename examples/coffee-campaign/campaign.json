@@ -1,0 +1,21 @@
+{
+  "product_name": "日常手冲 · 烘焙咖啡豆",
+  "sku": "SHANYE-DAILY-BEANS",
+  "brand": "山野咖啡",
+  "tone": "自然、具体、有生活画面；不编造产地、风味、克重、价格或销量",
+  "accent_color": "#465c4d",
+  "facts": [
+    {"id": "form", "name": "商品形态", "value": "烘焙整豆", "confirmed": true, "source": "公开摄影中的可见形态；照片来源见 media-manifest.json"},
+    {"id": "scene", "name": "创作场景", "value": "居家手冲与日常咖啡", "confirmed": true, "source": "本案例自编创作 Brief，不作为真实商家产品承诺"},
+    {"id": "care", "name": "保存提示", "value": "遵循实际包装上的储存说明", "confirmed": true, "source": "本案例文案约束；未获实物包装参数，不编造保质期"}
+  ],
+  "blocks": [
+    {"id": "headline", "type": "heading", "text": "把日常，慢慢冲好。", "fact_refs": []},
+    {"id": "opening", "type": "paragraph", "text": "磨豆，注水，等香气慢慢展开。把早晨留给一杯自己冲的咖啡，也把片刻留给自己。", "fact_refs": []},
+    {"id": "beans", "type": "bullet", "text": "从烘焙整豆开始，按喜欢的方式研磨与冲煮。", "fact_refs": ["form"]},
+    {"id": "scene", "type": "bullet", "text": "一张桌，一只杯，在熟悉的空间里，找到日常咖啡的节奏。", "fact_refs": ["scene"]},
+    {"id": "care", "type": "paragraph", "text": "保存与冲煮请参考实际包装说明；产地、风味与规格以所购商品信息为准。", "fact_refs": ["care"]},
+    {"id": "closing", "type": "paragraph", "text": "山野咖啡 · 日常手冲系列\n为你的下一杯，留一点期待。", "fact_refs": []}
+  ],
+  "narration": ["把日常，慢慢冲好。", "磨豆，注水，让香气慢慢展开。", "山野咖啡，为下一杯留一点期待。"]
+}

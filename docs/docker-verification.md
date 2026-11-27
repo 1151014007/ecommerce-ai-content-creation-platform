@@ -21,6 +21,8 @@
 
 脱敏摘要见 [容器证据](evidence/2026-11-27-container-summary.json)。完整报告和验收产物只在 `.local/`，不进入Git。
 
+同日追加：容器已重建并导入 [咖啡实拍案例](../examples/coffee-campaign/README.md)，实际完成多行中文排版、抠图、物料与带口播字幕短片。当前README八张截图来自这个更新后的生产构建，统一窗口尺寸且页面错误0。案例进度放在媒体卷的 `.cases/coffee-campaign.json`；旧容器验收作品保留。
+
 ## 可重复操作
 
 已有原生预览时，可在PowerShell中单独指定容器端口，随后恢复终端环境变量：

@@ -23,10 +23,11 @@ def paste_region(original, generated, box):
 
 
 def wrap_text(draw, text, font, width):
-    if any(draw.textlength(c, font=font) > width for c in text):
-        raise DomainError(422, 'text_overflow', '文字框太窄，请减小字号或加宽文字框')
+    text = text.replace('\r\n', '\n').replace('\r', '\n')
     lines = []
     for paragraph in text.split('\n'):
+        if any(draw.textlength(c, font=font) > width for c in paragraph):
+            raise DomainError(422, 'text_overflow', '文字框太窄，请减小字号或加宽文字框')
         line = ''
         for char in paragraph:
             if line and draw.textlength(line + char, font=font) > width:

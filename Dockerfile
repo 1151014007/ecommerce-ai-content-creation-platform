@@ -14,6 +14,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 COPY app ./app
 COPY migrations ./migrations
 COPY scripts ./scripts
+COPY examples ./examples
 COPY alembic.ini .env.example ./
 RUN groupadd -g 10001 creator && useradd -u 10001 -g creator -m creator && mkdir -p /data/media /data/models && chown -R creator:creator /data /app
 USER creator

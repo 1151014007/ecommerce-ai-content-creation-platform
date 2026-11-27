@@ -22,13 +22,13 @@
 
 | 字幕校时 | 时间线成片 |
 |---|---|
-| ![真实语音转写](docs/screenshots/04-subtitles.png) | ![实际视频与时间线](docs/screenshots/05-video.png) |
+| ![真实口播与字幕校时](docs/screenshots/04-subtitles.png) | ![实际视频与时间线](docs/screenshots/05-video.png) |
 
 | 私有配方 | 作品集合 |
 |---|---|
 | ![可复用模板](docs/screenshots/06-templates.png) | ![已保存产物](docs/screenshots/07-works.png) |
 
-截图来自实际运行应用，使用作者自制概念商品图贯穿真实生成与本地制作。没有真实商家销售数据或虚构提效比例。[配置页面](docs/screenshots/08-settings.png)
+截图来自实际运行应用。三张有明确 CC0 来源的真实摄影贯穿“山野咖啡”创作案例，图片、详情和短片由应用实际渲染，保留可编辑图层、模块与时间线。口播为导入的本地合成音频，字幕人工校时。品牌与文案为自编创作案例，未编造商品规格、销量或提效比例。[案例与照片来源](examples/coffee-campaign/README.md) · [配置页面](docs/screenshots/08-settings.png)
 
 ## 能力与验证
 
@@ -43,6 +43,8 @@
 | 可靠性 | 持久队列、租约/fence、幂等、异步续查、已返回产物恢复、候选分支与版本冲突保护 |
 
 **真实云验证**：2026-11-26，现有阿里 Token Plan 路由完成文案、视觉、背景、区域编辑、配音、ASR、图生视频各一次，共七次生成提交。视频请求3秒/480P，实际文件 **640×640、3.018秒 H.264**，随后本地编排为竖版成片。配音复用原响应恢复下载，没有重复推理。
+
+上述云验收使用此前自制概念源图，原始验证摘要保留。2026-11-27更新的咖啡实拍案例使用本地排版、配音导入与FFmpeg编排，新增云请求为零。
 
 **本地验证**：真 PNG/WAV/MP4、字幕、三项渲染批次、受控云响应、两个真实 worker 进程竞争/退出恢复、隔离数据库和浏览器完整流程。
 
@@ -102,7 +104,7 @@ Windows 使用已安装 Edge，Linux 使用 Playwright Chromium。E2E 自建1801
 
 FastAPI / Vue / PostgreSQL / LangGraph；`app/features` 按创作领域组织，`jobs` 管理队列和用量，`providers` 隔离云协议，Pillow/ONNX/FFmpeg 负责本地真实产物。[架构取舍](docs/architecture.md) · [来源与许可](docs/source-provenance.md)
 
-仓库不包含真实 `.env`、媒体原件、模型权重、数据库、原始模型响应或第三方课程运行代码。仅截图与脱敏摘要用于公开展示。源码授权许可由仓库所有者决定，第三方组件遵循各自许可。
+仓库不包含真实 `.env`、私有媒体原件、模型权重、数据库、原始模型响应或第三方课程运行代码。公开素材包括截图、脱敏摘要及附有来源清单的咖啡案例照片与自编口播。源码授权许可由仓库所有者决定，第三方组件与照片遵循各自许可。
 
 [最终验证与限制](docs/release-verification.md) · [实施取舍与审查记录](docs/implementation-record.md)
 

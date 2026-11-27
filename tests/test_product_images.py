@@ -46,3 +46,18 @@ async def test_unauthorized_source_rejected_before_any_cloud(client, db, setting
     with pytest.raises(DomainError) as err:
         await cutout(ctx, cmd, {'document': {}})
     assert err.value.status == 404
+
+
+@pytest.mark.parametrize('newline', ['\n', '\r\n'])
+def test_multiline_chinese_headlines_preserve_intentional_blank_lines(newline):
+    from PIL import ImageChops
+    from app.features.images.compositor import compose
+    from app.features.images.schemas import ImageLayout
+    layout = ImageLayout.model_validate({'canvas': {'width': 500, 'height': 300}, 'text_layers': [
+        {'id': 'headline', 'text': newline.join(['把日常，', '', '慢慢冲好。']),
+         'x': 30, 'y': 30, 'width': 440, 'font_size': 40}]})
+    image = Image.open(BytesIO(compose(layout, None, None, media_font()))).convert('RGB')
+    ink = ImageChops.difference(image, Image.new('RGB', image.size, 'white'))
+    assert ink.crop((30, 30, 470, 80)).getbbox() is not None
+    assert ink.crop((30, 90, 470, 140)).getbbox() is None
+    assert ink.crop((30, 146, 470, 200)).getbbox() is not None

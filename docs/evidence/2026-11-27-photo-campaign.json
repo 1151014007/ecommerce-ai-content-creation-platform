@@ -1,0 +1,115 @@
+{
+  "date": "2026-11-27",
+  "case": "coffee-campaign",
+  "source_manifest": "examples/coffee-campaign/media-manifest.json",
+  "works": [
+    {
+      "work": "image.main",
+      "sha256": "97f73cc2a7456dc0972b311b507c0a09498ae9db25ae669298a56140e086d7f5",
+      "mime": "image/png",
+      "bytes": 1380869,
+      "properties": {
+        "width": 1080,
+        "height": 1440,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "work": "image.beans",
+      "sha256": "16e3652ccb6dab8cebd1137c991dd910373c9ab1b02f61d41435a754b4339722",
+      "mime": "image/png",
+      "bytes": 291247,
+      "properties": {
+        "width": 1080,
+        "height": 1080,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "work": "layout.detail",
+      "sha256": "a4cab7dfdc20295debea8457c85505db1d0c08c6f6ef7de6ab2bcbf53cd1ac6d",
+      "mime": "image/png",
+      "bytes": 2755978,
+      "properties": {
+        "width": 1080,
+        "height": 3200,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "work": "layout.poster",
+      "sha256": "92722945a0a33e0f94e1808fd73686385115573782e1743fe32034220443112c",
+      "mime": "image/png",
+      "bytes": 1384207,
+      "properties": {
+        "width": 1080,
+        "height": 1440,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "work": "layout.banner",
+      "sha256": "7469bdbfc884b2289d8e8cdf933059cd326f0ca5750a19c47a5bbc3b15bb45f5",
+      "mime": "image/png",
+      "bytes": 108913,
+      "properties": {
+        "width": 1080,
+        "height": 450,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "work": "layout.cover",
+      "sha256": "20b2ed70f1c9850078ef4e1ec7c90d477ab7bb03bed9ff1546d2b93822f87843",
+      "mime": "image/png",
+      "bytes": 320473,
+      "properties": {
+        "width": 1080,
+        "height": 608,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "work": "video.final",
+      "sha256": "163d8eb55214660ee61667010ec00b3fe10bb96c54e47ef36e6c570680e04b3e",
+      "mime": "video/mp4",
+      "bytes": 457592,
+      "properties": {
+        "duration": 11.541667,
+        "width": 720,
+        "height": 1280,
+        "codec": "h264",
+        "has_audio": true,
+        "output_canvas": {
+          "width": 720,
+          "height": 1280,
+          "color": "#f8f5ee"
+        },
+        "audio_mode": "mixed"
+      },
+      "decoded": {
+        "duration": 11.541667,
+        "width": 720,
+        "height": 1280,
+        "codec": "h264",
+        "has_audio": true
+      }
+    }
+  ],
+  "cloud_attempts": 0,
+  "delivery": {
+    "zip_sha256": "d3f54b815f35de16d1292316ccb465dbe95c0aea340dad10ffe80cb013c72c77",
+    "bytes": 3948056,
+    "entries": 12,
+    "crc_checked": true
+  },
+  "screenshots": {
+    "origin": "isolated Docker production Web",
+    "viewport": {
+      "width": 1600,
+      "height": 1060
+    },
+    "count": 8,
+    "full_page_stitching": false
+  }
+}

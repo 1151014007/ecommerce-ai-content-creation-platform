@@ -1,0 +1,94 @@
+{
+  "collected_on": "2026-11-27",
+  "source": "Wikimedia Commons per-file license pages; API unavailable from this connection, reviewed source pages instead",
+  "assets": [
+    {
+      "id": "beans-white",
+      "media_type": "photo",
+      "local_path": "beans-white.jpg",
+      "original_asset_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/CoffeeBeansWhiteBackground.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:CoffeeBeansWhiteBackground.jpg",
+      "author": "Raysonho @ Open Grid Scheduler / Grid Engine",
+      "author_url": "https://commons.wikimedia.org/wiki/User:Raysonho",
+      "license_name": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "CoffeeBeansWhiteBackground.jpg — Raysonho @ Open Grid Scheduler / Grid Engine, CC0 1.0, via Wikimedia Commons. Resized/re-encoded for this project.",
+      "original_dimensions": {
+        "width": 4367,
+        "height": 2911
+      },
+      "dimensions": {
+        "width": 1600,
+        "height": 1067
+      },
+      "download_sha256": "01414e4dd253a08857ced851e94ebeca964c9b11517adb9be454385c1842d05d",
+      "sha256": "d20781e99d53c10bfcf287a96a321fe9051861d3e3e2caeae3d40e30a9f49c93",
+      "modifications": "EXIF orientation normalized, max1600px, JPEG re-encoding; source pixels are photography, not AI generation.",
+      "review_status": "individual Commons description and CC0 declaration reviewed 2026-11-27; photography visually reviewed",
+      "restrictions_review": "No recognizable faces, logos or branded packaging visible. Lifestyle image includes a cafe interior; no endorsement or actual merchant relationship is claimed.",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/CoffeeBeansWhiteBackground.jpg"
+    },
+    {
+      "id": "beans-macro",
+      "media_type": "photo",
+      "local_path": "beans-macro.jpg",
+      "original_asset_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Coffee-230022.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Coffee-230022.jpg",
+      "author": "Nicolas (undulatus)",
+      "author_url": "https://pixabay.com/en/users/undulatus-78382/",
+      "license_name": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Coffee-230022.jpg — Nicolas (undulatus), CC0 1.0, via Wikimedia Commons. Resized/re-encoded for this project.",
+      "original_dimensions": {
+        "width": 3942,
+        "height": 2618
+      },
+      "dimensions": {
+        "width": 1600,
+        "height": 1063
+      },
+      "download_sha256": "53fdb386d4e00c59bd1e9b4337cf9eff7fe7acfaa3cb0d9d69fa640b2b520b82",
+      "sha256": "939a0f5ba834e38c255d43a173534459aea4ab4498fa141c1ede992da7a54ad3",
+      "modifications": "EXIF orientation normalized, max1600px, JPEG re-encoding; source pixels are photography, not AI generation.",
+      "review_status": "individual Commons description and CC0 declaration reviewed 2026-11-27; photography visually reviewed",
+      "restrictions_review": "No recognizable faces, logos or branded packaging visible. Lifestyle image includes a cafe interior; no endorsement or actual merchant relationship is claimed.",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Coffee-230022.jpg"
+    },
+    {
+      "id": "coffee-lifestyle",
+      "media_type": "photo",
+      "local_path": "coffee-lifestyle.jpg",
+      "original_asset_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Focus_1_%28Unsplash%29.jpg",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Focus_1_%28Unsplash%29.jpg",
+      "author": "Jeremy Yap",
+      "author_url": "https://unsplash.com/@jeremyyappy",
+      "license_name": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Focus 1 (Unsplash).jpg — Jeremy Yap, CC0 1.0, via Wikimedia Commons. Resized/re-encoded for this project.",
+      "original_dimensions": {
+        "width": 3551,
+        "height": 5326
+      },
+      "dimensions": {
+        "width": 960,
+        "height": 1440
+      },
+      "download_sha256": "79c81f6ac3653a442562d76100c64bfdc74c6b62ba7bc787b0f0076a17b7679e",
+      "sha256": "b3ad20a28fc53a329c5cffd09c5fc43385454a1eb9bca2f3cf1a31e2c9aa2bd2",
+      "modifications": "EXIF orientation normalized, max1600px, JPEG re-encoding; source pixels are photography, not AI generation.",
+      "review_status": "individual Commons description and CC0 declaration reviewed 2026-11-27; photography visually reviewed",
+      "restrictions_review": "No recognizable faces, logos or branded packaging visible. Lifestyle image includes a cafe interior; no endorsement or actual merchant relationship is claimed.",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Focus_1_%28Unsplash%29.jpg/960px-Focus_1_%28Unsplash%29.jpg"
+    }
+  ],
+  "rejected": [
+    {
+      "source_page": "https://commons.wikimedia.org/wiki/File:Coffee_cup_on_coffee_beans.jpg",
+      "reason": "Unresolved external-license review and inconsistent creator metadata; excluded."
+    },
+    {
+      "source_page": "https://commons.wikimedia.org/wiki/File:Coffee_beans_1_(Unsplash).jpg",
+      "reason": "Download unavailable; not used."
+    }
+  ]
+}
