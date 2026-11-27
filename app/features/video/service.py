@@ -87,7 +87,7 @@ async def generate_shot(ctx, command, snapshot):
                                             checkpoint={'transfer_key': key, 'poll_failures': 0})
             return None
         try:
-            response = await provider.poll_video(attempt['task_id'])
+            response = attempt['checkpoint'].get('completed_response') or await provider.poll_video(attempt['task_id'])
         except ProviderError:
             data = {**attempt['checkpoint'], 'poll_failures': attempt['checkpoint'].get('poll_failures', 0) + 1}
             if data['poll_failures'] >= 3:
@@ -106,7 +106,20 @@ async def generate_shot(ctx, command, snapshot):
         # Preserve completed response before the download, allowing safe local recovery without a new submission.
         await ctx.runner.checkpoint(ctx.lease, attempt['id'], {**attempt['checkpoint'], 'completed_response': response},
             task_id=attempt['task_id'], request_id=attempt['request_id'])
-        data = await download_result(output['video_url'])
+        try:
+            data = await download_result(output['video_url'])
+        except DomainError:
+            if not attempt['checkpoint'].get('completed_response'):
+                raise
+            # Recover an expired URL by querying only the existing paid task.
+            fresh = await provider.poll_video(attempt['task_id'])
+            fresh_output = fresh.get('output') or {}
+            if fresh_output.get('task_status') != 'SUCCEEDED' or not fresh_output.get('video_url'):
+                raise ProviderError('已完成任务的产物暂不可取回，请核对供应商记录', uncertain=True) from None
+            response = fresh
+            await ctx.runner.checkpoint(ctx.lease, attempt['id'], {**attempt['checkpoint'], 'completed_response': fresh},
+                task_id=attempt['task_id'], request_id=attempt['request_id'])
+            data = await download_result(fresh_output['video_url'])
         asset = await save_bytes(ctx.db, ctx.cfg, ctx.actor, 'generated-shot.mp4', data, 'video/mp4',
             'aliyun_video_generation', {'model': ctx.cfg.video_model, 'requested_resolution': params.resolution,
                                        'original_asset_id': str(params.asset_id)})
@@ -122,7 +135,9 @@ async def generate_shot(ctx, command, snapshot):
             shots = [shot if s['id'] == params.replace_shot_id else s for s in shots]
         else:
             shots.append(shot)
-        doc.update(kind='shots', shots=shots, video_asset_id=asset['id'])
+        doc.update(kind='timeline' if doc.get('kind') == 'timeline' else 'shots', shots=shots,
+                   video_asset_id=None, preview_asset_id=None, subtitle_asset_id=None, composition_required=True)
+        doc.pop('render_info', None)
         key = attempt['checkpoint'].get('transfer_key')
         if key:
             try:

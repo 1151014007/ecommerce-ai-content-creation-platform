@@ -37,10 +37,15 @@ def asr_cues(response, start_ms, end_ms):
     output = response.get('output') or {}
     sentence = output.get('sentence') or {}
     if isinstance(sentence, list):
-        result = []
-        for s in sentence:
-            result.extend(asr_cues({'output': {'sentence': s}}, start_ms, end_ms))
-        return result
+        valid = all(isinstance(s.get('begin_time'), (int, float)) and isinstance(s.get('end_time'), (int, float))
+                    and 0 <= s['begin_time'] < s['end_time'] <= end_ms - start_ms for s in sentence)
+        if valid:
+            return [SubtitleCue(id=uuid4().hex, start_ms=start_ms + round(s['begin_time']), end_ms=start_ms + round(s['end_time']),
+                text=s['text'], timing_source='segment') for s in sentence if s.get('text', '').strip()]
+        if sentence and all(s.get('words') for s in sentence):
+            return asr_cues({'output': {'sentence': {'words': [w for s in sentence for w in s['words']]}}}, start_ms, end_ms)
+        text = ''.join(s.get('text', '') or ''.join(w.get('text', '') for w in s.get('words', [])) for s in sentence)
+        return [SubtitleCue(id=uuid4().hex, start_ms=start_ms, end_ms=end_ms, text=text, timing_source='segment')] if text.strip() else []
     words = sentence.get('words') or []
     valid = [w for w in words if isinstance(w.get('begin_time'), (int, float)) and isinstance(w.get('end_time'), (int, float))
              and 0 <= w['begin_time'] < w['end_time'] <= end_ms - start_ms and w.get('text')]

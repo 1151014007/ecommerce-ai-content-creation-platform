@@ -27,6 +27,21 @@ def json_bytes(value):
     return json.dumps(value, ensure_ascii=False, indent=2).encode('utf-8')
 
 
+MAX_EXPORT_BYTES = 250 * 1024**2
+
+
+def verify_file(store, key, checksum):
+    digest = hashlib.sha256()
+    try:
+        with store.path(key).open('rb') as f:
+            while chunk := f.read(1024**2):
+                digest.update(chunk)
+    except OSError:
+        raise DomainError(409, 'file_missing', '产物文件缺失，请重新生成') from None
+    if digest.hexdigest() != checksum:
+        raise DomainError(409, 'checksum_mismatch', '文件校验未通过，请重新生成')
+
+
 def verified_read(store, key, checksum):
     try:
         data = store.path(key).read_bytes()
@@ -49,6 +64,10 @@ async def validate_revision(s, cfg, actor, rid, confirmed=True):
         if until and datetime.fromisoformat(until) <= datetime.now(timezone.utc):
             raise DomainError(409, 'price_expired', '商品价格有效期已过，请更新资料后重新检查')
     d = r.data['document']
+    if r.data['kind'] in {'image', 'layout'} and d.get('canvas') and not d.get('preview_asset_id'):
+        raise DomainError(409, 'render_required', '当前图文尚未渲染，请先生成这一版本的实际图片')
+    if r.data['kind'] == 'video' and (d.get('composition_required') or (d.get('shots') and not d.get('video_asset_id'))):
+        raise DomainError(409, 'render_required', '镜头已修改，请重新渲染完整成片')
     blocks = list(d.get('blocks') or [])
     layers = [*d.get('text_layers', []), *[t for m in d.get('modules', []) for t in m.get('text_layers', [])],
               *d.get('cues', []), *d.get('subtitles', [])]
@@ -69,8 +88,12 @@ async def validate_revision(s, cfg, actor, rid, confirmed=True):
     store = AssetStore(cfg.media_root)
     for aid in refs:
         a = await owned_asset(s, actor, aid)
-        await asyncio.to_thread(verified_read, store, a.storage_key, a.sha256)
+        await asyncio.to_thread(verify_file, store, a.storage_key, a.sha256)
         assets.append(a)
+    if r.data['kind'] in {'image', 'layout'} and d.get('canvas'):
+        preview = next((a for a in assets if str(a.id) == d.get('preview_asset_id')), None)
+        if not preview or any(preview.info.get(k) != d['canvas'].get(k) for k in ['width', 'height']):
+            raise DomainError(409, 'render_required', '图片尺寸与当前画布不一致，请重新渲染')
     cues = d.get('cues') or d.get('subtitles')
     if cues:
         try:
@@ -119,26 +142,41 @@ def package(cfg, r, assets, selection):
     if selection.srt and (doc.get('cues') or doc.get('subtitles')):
         files['subtitles.srt'] = to_srt([SubtitleCue.model_validate(c) for c in doc.get('cues') or doc['subtitles']]).encode('utf-8')
     output_ids = {doc.get(k) for k in ['preview_asset_id', 'video_asset_id', 'audio_asset_id', 'subtitle_asset_id']}
-    for a in assets:
-        include = selection.editable or (str(a.id) in output_ids and (
-            (selection.images and a.mime.startswith('image/')) or (selection.video and a.mime.startswith('video/')) or
-            (selection.audio and a.mime.startswith('audio/')) or (selection.srt and a.mime == 'application/x-subrip')))
-        if not include:
-            continue
-        name = f'assets/{a.id}{MIMES[a.mime]}'
-        files[name] = verified_read(AssetStore(cfg.media_root), a.storage_key, a.sha256)
-        provenance.append({'asset_id': str(a.id), 'source': a.source, 'model': a.info.get('model'), 'path': name})
-    if not files or sum(map(len, files.values())) > 250 * 1024**2:
+    chosen = [a for a in assets if selection.editable or (str(a.id) in output_ids and (
+        (selection.images and a.mime.startswith('image/')) or (selection.video and a.mime.startswith('video/')) or
+        (selection.audio and a.mime.startswith('audio/')) or (selection.srt and a.mime == 'application/x-subrip')))]
+    expected = sum(map(len, files.values())) + sum(a.size for a in chosen)
+    if (not files and not chosen) or expected > MAX_EXPORT_BYTES:
         raise DomainError(422, 'export_size', '内容包为空或超过 250 MiB，请减少选择')
-    manifest = {'schema_version': 1, 'work_id': str(r.work_id), 'revision_id': str(r.id), 'revision': r.revision,
-        'content_hash': r.content_hash, 'source_card_revision_id': r.data.get('card_revision_id'),
-        'selection': selection.model_dump(), 'sources': provenance,
-        'files': [{'path': name, 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)} for name, data in sorted(files.items())]}
-    files['manifest.json'] = json_bytes(manifest)
-    b = BytesIO()
+    entries = [{'path': name, 'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)} for name, data in sorted(files.items())]
+    b, used = BytesIO(), sum(map(len, files.values()))
     with ZipFile(b, 'w', ZIP_DEFLATED) as z:
         for name, data in sorted(files.items()):
             z.writestr(name, data)
+        for asset in chosen:
+            name = f'assets/{asset.id}{MIMES[asset.mime]}'
+            digest, size = hashlib.sha256(), 0
+            try:
+                with AssetStore(cfg.media_root).path(asset.storage_key).open('rb') as source, z.open(name, 'w') as target:
+                    while chunk := source.read(1024**2):
+                        used += len(chunk)
+                        size += len(chunk)
+                        if used > MAX_EXPORT_BYTES:
+                            raise DomainError(422, 'export_size', '内容包超过 250 MiB，请减少选择')
+                        digest.update(chunk)
+                        target.write(chunk)
+            except OSError:
+                raise DomainError(409, 'file_missing', '产物文件缺失，请重新生成') from None
+            if digest.hexdigest() != asset.sha256 or size != asset.size:
+                raise DomainError(409, 'checksum_mismatch', '文件校验未通过，请重新生成')
+            entries.append({'path': name, 'sha256': asset.sha256, 'size': size})
+            provenance.append({'asset_id': str(asset.id), 'source': asset.source, 'model': asset.info.get('model'), 'path': name})
+        manifest = {'schema_version': 1, 'work_id': str(r.work_id), 'revision_id': str(r.id), 'revision': r.revision,
+            'content_hash': r.content_hash, 'source_card_revision_id': r.data.get('card_revision_id'),
+            'selection': selection.model_dump(), 'sources': provenance, 'files': sorted(entries, key=lambda x: x['path'])}
+        z.writestr('manifest.json', json_bytes(manifest))
+    if b.tell() > MAX_EXPORT_BYTES:
+        raise DomainError(422, 'export_size', '压缩包超过 250 MiB，请减少选择')
     return b.getvalue(), manifest
 
 

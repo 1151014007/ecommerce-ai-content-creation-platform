@@ -49,14 +49,14 @@ class JobService:
                 Attempt.provider_task_id.is_not(None)).limit(1))
             result['external_reference'] = {'task_id': attempt.provider_task_id,
                 'request_id': attempt.provider_request_id} if attempt else None
-            result['can_resume_provider'] = bool(attempt and j.status == 'needs_check')
+            result['can_resume_provider'] = bool(attempt and j.status in {'needs_check', 'failed'})
             attempts = list(await s.scalars(select(Attempt).where(Attempt.job_id == j.id)))
             result['can_recover_output'] = self.recoverable(j, attempts)
             return result
 
     @staticmethod
     def recoverable(job, attempts):
-        return job.status in {'failed', 'needs_check'} and len(attempts) == job.command.get('_plan', {}).get('requests', 1) and bool(attempts) and all(a.state == 'responded' and not a.provider_task_id for a in attempts)
+        return job.status in {'failed', 'needs_check'} and len(attempts) == job.command.get('_plan', {}).get('requests', 1) and bool(attempts) and all(a.state == 'responded' and (not a.provider_task_id or a.checkpoint.get('completed_response', {}).get('output', {}).get('task_status') == 'SUCCEEDED') for a in attempts)
 
     async def recover_output(self, actor, job_id):
         async with self.db.session() as s:
@@ -150,6 +150,11 @@ class JobService:
                 if uncertain:
                     j.status, j.error = 'needs_check', '上次调用结果未知；已保留预留额度，请核对后处理'
                     emit(s, j, 'needs_check')
+                elif j.status == 'cancel_requested' and not any(a.provider_task_id for a in attempts):
+                    j.status = 'cancelled'
+                    if not attempts:
+                        (await s.get(Reservation, j.id)).status = 'released'
+                    emit(s, j, 'cancelled')
                 else:
                     j.status = 'waiting_provider' if any(a.provider_task_id for a in attempts) else 'queued'
                 j.lease_until = None
@@ -191,6 +196,8 @@ class JobService:
     async def begin_attempt(self, lease, step_key):
         async with self.db.session() as s:
             j = await self.fenced(s, lease)
+            if j.status == 'cancel_requested':
+                raise DomainError(409, 'job_cancelled', '已停止后续请求，已提交用量仍待核对')
             a = await s.scalar(select(Attempt).where(Attempt.job_id == j.id, Attempt.step_key == step_key))
             if a:
                 if a.state == 'dispatched' and not a.provider_task_id:
@@ -239,7 +246,7 @@ class JobService:
             j.status, j.lease_until = 'succeeded', None
             usage = result.get('usage', {})
             reservation = await s.get(Reservation, j.id)
-            reservation.evidence = usage
+            reservation.evidence = {**reservation.evidence, **usage}
             if 'credits' in usage:
                 actual = Decimal(str(usage['credits']))
                 if not actual.is_finite() or actual < 0:
@@ -252,7 +259,7 @@ class JobService:
         async with self.db.session() as s:
             j = await self.owned(s, actor, job_id, lock=True)
             a = await s.scalar(select(Attempt).where(Attempt.job_id == j.id, Attempt.provider_task_id.is_not(None)))
-            if j.status != 'needs_check' or not a:
+            if j.status not in {'needs_check', 'failed'} or not a:
                 raise DomainError(409, 'provider_resume_unavailable', '此任务没有可续查的供应商任务 ID')
             j.status, j.error, j.wake_at = 'waiting_provider', None, now()
             a.checkpoint = {**a.checkpoint, 'poll_failures': 0}
@@ -265,7 +272,8 @@ class JobService:
             j.status = 'needs_check' if uncertain else 'failed'
             j.error, j.lease_until = message[:1000], None
             r = await s.get(Reservation, j.id)
-            if no_charge:
+            attempts = list(await s.scalars(select(Attempt).where(Attempt.job_id == j.id)))
+            if no_charge and len(attempts) <= 1 and not any(a.state == 'responded' or a.provider_task_id for a in attempts):
                 r.status = 'released'
             emit(s, j, j.status)
             return view(j)
@@ -277,7 +285,9 @@ class JobService:
                 return view(j)
             if j.status == 'queued':
                 j.status = 'cancelled'
-                (await s.get(Reservation, j.id)).status = 'released'
+                attempts = list(await s.scalars(select(Attempt).where(Attempt.job_id == j.id)))
+                if j.lane == 'local' or not attempts:
+                    (await s.get(Reservation, j.id)).status = 'released'
             elif j.status == 'running':
                 j.status = 'cancel_requested'
             # Already submitted async work remains pollable; no claim of cancellation/refund.
@@ -294,10 +304,10 @@ class JobService:
     async def mark_cancelled(self, lease):
         async with self.db.session() as s:
             j = await self.fenced(s, lease)
-            if j.lane != 'local':
-                raise DomainError(409, 'external_cancellation', '已发云请求需要核对结果')
             j.status, j.lease_until = 'cancelled', None
-            (await s.get(Reservation, j.id)).status = 'released'
+            attempts = list(await s.scalars(select(Attempt).where(Attempt.job_id == j.id)))
+            if j.lane == 'local' or not attempts:
+                (await s.get(Reservation, j.id)).status = 'released'
             emit(s, j, 'cancelled')
             return view(j)
 
@@ -306,11 +316,15 @@ class JobService:
         async with self.db.session() as s:
             j = await self.owned(s, actor, job_id, lock=True)
             r = await s.get(Reservation, j.id)
+            if j.status not in TERMINAL:
+                raise DomainError(409, 'job_active', '执行中的任务不能核销占用，请等待任务结束')
             if j.status != 'needs_check' and r.status != 'held':
                 return view(j)
             evidence = {**r.evidence, 'reconciliation': data.model_dump(mode='json')}
             r.evidence = evidence
             if data.outcome == 'not_executed':
+                if j.status == 'succeeded':
+                    raise DomainError(409, 'outcome_conflict', '已成功的任务不能标记为未执行；请按控制台实际用量结算')
                 if not data.no_charge:
                     raise DomainError(422, 'charge_unresolved', '需同时确认未执行且未收费')
                 r.status, j.status = 'released', 'failed'

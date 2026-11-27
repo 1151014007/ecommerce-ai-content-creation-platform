@@ -11,7 +11,7 @@ const layout = computed(() => ({ ...defaultLayout(), ...props.modelValue, canvas
 const preview = computed(() => original.value ? layout.value.source_asset_id : layout.value.preview_asset_id)
 function update(key, value) { region.value = null; emit('update:modelValue', { ...JSON.parse(JSON.stringify(layout.value)), preview_asset_id: null, [key]: value }) }
 function setCanvas(key, value) { update('canvas', { ...layout.value.canvas, [key]: value }) }
-function ratio(value) { const [w, h] = value.split(':').map(Number); const width = 1080, height = Math.round(width / w * h); emit('update:modelValue', { ...layout.value, canvas: { ...layout.value.canvas, width, height }, transform: { x: 140, y: Math.round(height * .22), width: 800, height: Math.round(height * .7) } }) }
+function ratio(value) { region.value = null; const [w, h] = value.split(':').map(Number); const width = 1080, height = Math.round(width / w * h); emit('update:modelValue', { ...layout.value, preview_asset_id: null, canvas: { ...layout.value.canvas, width, height }, transform: { x: 140, y: Math.round(height * .22), width: 800, height: Math.round(height * .7) } }) }
 function text(index, key, value) { const layers = JSON.parse(JSON.stringify(layout.value.text_layers)); layers[index][key] = value; update('text_layers', layers) }
 function addText() { update('text_layers', [...layout.value.text_layers, { id: crypto.randomUUID(), text: '写下商品标题', x: 65, y: 60 + layout.value.text_layers.length * 100, width: Math.max(120, layout.value.canvas.width - 130), font_size: 46, color: '#292a30', align: 'left' }]) }
 function render() { emit('run', { operation: 'image.compose', params: { layout: layout.value } }) }

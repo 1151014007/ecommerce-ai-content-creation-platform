@@ -49,8 +49,11 @@ async def run(name: str, body: RunInput, request: Request, actor: Annotated[Acto
 @router.get('/jobs')
 async def listing(request: Request, actor: Annotated[Actor, Depends(get_actor)], work_id: UUID | None = None):
     async with request.app.state.db.session() as s:
-        rows = list(await s.scalars(select(Job).where(Job.owner_id == actor.user_id).order_by(Job.created_at.desc()).limit(200)))
-        return [view(j) for j in rows if work_id is None or j.command['work_id'] == str(work_id)]
+        query = select(Job).where(Job.owner_id == actor.user_id)
+        if work_id is not None:
+            query = query.where(Job.command['work_id'].as_string() == str(work_id))
+        rows = await s.scalars(query.order_by(Job.created_at.desc()).limit(200))
+        return [view(j) for j in rows]
 
 
 @router.get('/jobs/{job_id}')

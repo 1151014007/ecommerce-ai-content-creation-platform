@@ -20,15 +20,18 @@ def get_provider(cfg):
 
 def grounding_issues(blocks, facts):
     allowed = {f['id']: f['value'] for f in facts}
-    fact_text = re.sub(r'\s+', '', ' '.join(allowed.values())).lower()
+    claim_pattern = r'(?<![\d.])[-+]?\d+(?:\.\d+)?\s*(?:ml|L|cm|mm|kg|g|℃|°C|%|元|小时|分钟|毫升|升|克)(?![a-zA-Z])'
+    def normalize(value):
+        return re.sub(r'\s+', '', value).lower()
+    fact_claims = {normalize(c) for value in allowed.values() for c in re.findall(claim_pattern, value, re.I)}
     issues = []
     for block in blocks:
         for ref in block.get('fact_refs', []):
             if ref not in allowed:
                 issues.append(f"文本块引用了未确认参数：{ref}")
-        claims = re.findall(r'\d+(?:\.\d+)?\s*(?:ml|mL|L|cm|mm|kg|g|℃|°C|%|元|小时|分钟|毫升|升|克)', block['text'], re.I)
+        claims = re.findall(claim_pattern, block['text'], re.I)
         for claim in claims:
-            if re.sub(r'\s+', '', claim).lower() not in fact_text:
+            if normalize(claim) not in fact_claims:
                 issues.append(f'请核实无来源参数：{claim}')
         if re.search(r'全网第一|国家级|百分之百|绝对安全|根治|零风险', block['text']):
             issues.append('请检查绝对化或功效宣传')
