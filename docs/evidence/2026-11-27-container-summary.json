@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-27",
+  "compose_project": "commerce-studio-check",
+  "public_origin": "http://localhost:18094",
+  "api_worker_uid": 10001,
+  "model_requests": 0,
+  "results": {
+    "container-smoke": {
+      "origin": "http://127.0.0.1:18094",
+      "model_requests": 0,
+      "checks": {
+        "login": true,
+        "cloud_disabled": true,
+        "ffmpeg_and_font": true,
+        "real_onnx_cutout": true,
+        "chinese_layout_png": true,
+        "h264_audio_subtitle_video": true,
+        "confirmed_zip_with_checksums": true
+      },
+      "image_dimensions": [
+        1080,
+        1440
+      ],
+      "video": {
+        "duration_ms": 2000,
+        "codec": "h264",
+        "has_audio": true,
+        "width": 360,
+        "height": 640
+      }
+    },
+    "container-restart": {
+      "origin": "http://127.0.0.1:18094",
+      "model_requests": 0,
+      "checks": {
+        "login": true,
+        "cloud_disabled": true,
+        "ffmpeg_and_font": true,
+        "database_and_media_after_restart": true
+      }
+    },
+    "container-browser": {
+      "origin": "http://localhost:18094",
+      "login": true,
+      "navigation_entries": 4,
+      "saved_video_loaded": true,
+      "works_visible": 3,
+      "page_errors": 0
+    },
+    "container-decode": {
+      "decoded_by_host_ffmpeg": true,
+      "subtitle_interval_changes_pixels": true,
+      "frame_size": [
+        360,
+        640
+      ],
+      "codecs": [
+        "h264",
+        "aac"
+      ]
+    }
+  }
+}

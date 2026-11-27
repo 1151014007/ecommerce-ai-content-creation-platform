@@ -103,3 +103,5 @@ FastAPI / Vue / PostgreSQL / LangGraph；`app/features` 按创作领域组织，
 仓库不包含真实 `.env`、媒体原件、模型权重、数据库、原始模型响应或第三方课程运行代码。仅截图与脱敏摘要用于公开展示。源码授权许可由仓库所有者决定，第三方组件遵循各自许可。
 
 [最终验证与限制](docs/release-verification.md) · [实施取舍与审查记录](docs/implementation-record.md)
+
+Docker已完成真实启动、媒体与重启持久化验证：[容器验收与独立预览](docs/docker-verification.md)。

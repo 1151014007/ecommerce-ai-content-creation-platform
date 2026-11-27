@@ -20,7 +20,7 @@ docker compose up -d --build
 docker compose run --rm api uv run --no-dev python -m scripts.prepare_media_assets --download-cutout
 ```
 
-仅创建本项目 db/migrate/api/worker/web 与独立 PostgreSQL/media/models 卷；数据库不向宿主暴露。应用使用非root用户、Noto CJK、系统FFmpeg，权重需显式准备。容器配置解析通过；2026-11-26实际构建在Docker Hub拉取Python基础镜像时遭遇连接中断，尚未验收容器启动。原生空库初始化、备份恢复与全套本机测试已通过。
+仅创建本项目 db/migrate/api/worker/web 与独立 PostgreSQL/media/models 卷；数据库不向宿主暴露。API/worker使用非root用户、Noto CJK、系统FFmpeg，权重需显式准备。2026-11-27已完成真实容器构建与媒体/导出/重启验证，见 [Docker验收](docker-verification.md)。同时保留原生预览时，容器使用localhost:18094，原生使用127.0.0.1:18083，避免端口和会话冲突。
 
 公网部署要用HTTPS，配套 `APP_ENV=production`、`COOKIE_SECURE=true`、精确CORS；不要直接公开本机开发端口。
 
